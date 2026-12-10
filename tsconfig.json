@@ -38,8 +38,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", ".next"],
-  "rules": {
-    "@next/next/no-html-link-for-pages": "off"
-  }
+  "exclude": ["node_modules", ".next"]
 }

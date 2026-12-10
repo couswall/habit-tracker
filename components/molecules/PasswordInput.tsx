@@ -1,6 +1,7 @@
 'use client';
 
 import {forwardRef, useState} from 'react';
+
 import Input from '@/components/atoms/Input';
 
 type PasswordInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {

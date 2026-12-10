@@ -1,15 +1,16 @@
-import React from 'react';
-import Button from '@/components/atoms/Button';
 import Link from 'next/link';
+import React from 'react';
+
+import Button from '@/components/atoms/Button';
 
 interface EmptyHabitsStateProps {
   userName: string;
+  onCreate: () => void;
 }
 
-export default function EmptyHabitsState({userName}: Readonly<EmptyHabitsStateProps>) {
+const EmptyHabitsState = ({userName, onCreate}: Readonly<EmptyHabitsStateProps>) => {
   return (
     <div className="bg-surface border border-border rounded-2xl p-8 shadow-2xl w-full max-w-sm mx-auto transform transition-all animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Icon Badge */}
       <div className="flex justify-center mb-8">
         <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white/5 border border-white/10 shadow-[inset_0_2px_10px_rgba(255,255,255,0.05)]">
           <svg className="w-10 h-10 text-primary" fill="currentColor" viewBox="0 0 24 24">
@@ -28,9 +29,8 @@ export default function EmptyHabitsState({userName}: Readonly<EmptyHabitsStatePr
         </p>
       </div>
 
-      {/* Actions */}
       <div className="flex flex-col items-center space-y-6">
-        <Button variant="primary">
+        <Button type="button" variant="primary" onClick={onCreate}>
           <div className="flex items-center justify-center gap-2">
             <div className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-primary">
               <svg
@@ -55,4 +55,6 @@ export default function EmptyHabitsState({userName}: Readonly<EmptyHabitsStatePr
       </div>
     </div>
   );
-}
+};
+
+export default EmptyHabitsState;

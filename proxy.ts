@@ -1,4 +1,5 @@
-import {NextRequest, NextResponse} from 'next/server';
+import {type NextRequest, NextResponse} from 'next/server';
+
 import {ROUTES} from '@/shared/constants/routes';
 
 const PRIVATE_PREFIXES = [ROUTES.DASHBOARD];

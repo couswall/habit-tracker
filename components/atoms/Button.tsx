@@ -1,35 +1,37 @@
-interface ButtonProps {
-  children: React.ReactNode;
-  onClick?: () => void;
-  className?: string;
-  type?: 'button' | 'submit' | 'reset';
+import {type ButtonHTMLAttributes} from 'react';
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-  disabled?: boolean;
+  size?: 'default' | 'compact' | 'icon' | 'pill' | 'small-icon';
 }
+
+const sizes = {
+  default: 'mt-2 w-full rounded-xl py-4 font-bold',
+  compact: 'min-h-11 rounded-xl px-5 text-sm font-semibold',
+  pill: 'min-h-11 rounded-full px-5 text-sm font-semibold sm:min-h-10',
+  'small-icon': 'grid size-8 shrink-0 place-items-center rounded-lg text-lg',
+  icon: 'grid size-11 shrink-0 place-items-center rounded-xl text-xl',
+};
+
+const variants = {
+  primary: 'bg-primary text-primary-button-text shadow-lg shadow-primary/30 hover:bg-primary/90',
+  secondary: 'bg-secondary text-background shadow-lg shadow-secondary/30 hover:bg-secondary/90',
+  outline: 'border border-border-light bg-transparent text-text-primary hover:bg-surface',
+  ghost: 'bg-transparent text-text-secondary hover:bg-white/5 hover:text-text-primary',
+  danger: 'bg-danger text-background hover:bg-danger/90',
+};
 
 const Button = ({
   children,
-  onClick,
-  type,
+  className = '',
   variant = 'primary',
-  disabled,
-}: Readonly<ButtonProps>) => {
-  const base =
-    'w-full font-bold py-4 rounded-xl mt-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 disabled:shadow-none cursor-pointer active:scale-[0.98]';
-  const variantClasses = {
-    primary: 'bg-primary text-white hover:bg-primary/90 shadow-[0_8px_25px_rgba(93,173,226,0.3)]',
-    secondary:
-      'bg-secondary text-white hover:bg-secondary/90 shadow-[0_8px_25px_rgba(190,147,212,0.3)]',
-    outline: 'bg-transparent text-text-primary border border-border-light hover:bg-white/5',
-    ghost: 'bg-transparent text-text-secondary hover:text-text-primary hover:bg-white/5',
-    danger: 'bg-red-500 text-white hover:bg-red-600 shadow-[0_8px_25px_rgba(239,68,68,0.3)]',
-  };
+  size = 'default',
+  ...props
+}: ButtonProps) => {
   return (
     <button
-      className={`${base} ${variantClasses[variant]}`}
-      onClick={onClick}
-      type={type}
-      disabled={disabled}
+      className={`cursor-pointer transition-all active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:active:scale-100 ${sizes[size]} ${variants[variant]} ${className}`}
+      {...props}
     >
       {children}
     </button>

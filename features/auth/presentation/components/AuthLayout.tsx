@@ -1,5 +1,5 @@
-import React from 'react';
 import Link from 'next/link';
+import React from 'react';
 
 interface AuthLayoutProps {
   title: string;
@@ -8,7 +8,7 @@ interface AuthLayoutProps {
   footerText: string;
   footerLinkText: string;
   footerLinkHref: string;
-  generalError?: string | null;
+  generalError?: string;
 }
 
 export default function AuthLayout({

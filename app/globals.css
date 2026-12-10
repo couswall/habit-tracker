@@ -4,12 +4,19 @@
   /* Primary */
   --color-primary: #5dade2;
   --color-primary-glow: rgba(93, 173, 226, 0.4);
+  --color-on-primary: #101c25;
+  --color-primary-button-text: #fff;
 
   /* Secondary */
   --color-secondary: #be93d4;
 
+  --color-danger: #f87171;
+
   /* Backgrounds */
   --color-background: #181a1c;
+  --color-backdrop: #111214;
+  --color-surface-inset: #1c1e20;
+  --color-surface-raised: #232527;
   --color-surface: #2c2e30;
 
   /* Text */
@@ -26,13 +33,40 @@
   --font-mono: var(--font-geist-mono);
 }
 
-.focus-secondary:focus {
-  border-color: var(--color-secondary);
-  box-shadow: 0 0 0 3px rgba(190, 147, 212, 0.25);
-}
-
 body {
   background-color: var(--color-background);
   color: var(--color-text-primary);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+@layer components {
+  .dialog-scroll {
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-text-muted) var(--color-background);
+  }
+
+  .form-label {
+    @apply mb-2 ml-1 block text-xs font-semibold tracking-wider text-text-secondary uppercase;
+  }
+
+  .form-control {
+    @apply w-full rounded-xl border border-border-light bg-background/50 px-4 py-3.5 text-text-primary placeholder:text-text-muted transition-all focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/50 aria-invalid:border-danger/60 aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/30;
+  }
+
+  .form-error {
+    @apply mt-1.5 ml-1 text-xs text-danger;
+  }
+
+  .habit-editor .form-label {
+    @apply mb-1.5 ml-0 text-sm font-medium tracking-normal text-text-primary normal-case;
+  }
+
+  .habit-editor .form-control {
+    @apply bg-surface-inset px-3.5 py-2.5 text-sm placeholder:text-text-secondary/80 hover:border-text-secondary/50 focus:border-primary focus:ring-primary/50 disabled:opacity-50 aria-invalid:hover:border-danger/60 aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/30;
+  }
+}
+
+.habit-editor textarea.form-control {
+  resize: none;
 }

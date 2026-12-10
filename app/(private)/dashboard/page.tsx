@@ -1,19 +1,10 @@
-import EmptyHabitsState from '@/features/habits/presentation/components/EmptyHabitsState';
+'use client';
 
-export default function DashboardPage() {
-  const userName = 'Alex';
+import {localHabitRepository} from '@/features/habits/infrastructure/habit.local.repository';
+import HabitsDashboard from '@/features/habits/presentation/components/HabitsDashboard';
 
-  return (
-    <div className="min-h-screen bg-background text-text-primary px-6 flex flex-col items-center justify-center py-12">
-      <div className="w-full max-w-sm">
-        <EmptyHabitsState userName={userName} />
+const DashboardPage = () => {
+  return <HabitsDashboard repository={localHabitRepository} />;
+};
 
-        <div className="mt-8 text-center">
-          <p className="text-[10px] font-bold tracking-[0.2em] text-text-muted uppercase opacity-70">
-            Consistency is the key to mastery
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
+export default DashboardPage;

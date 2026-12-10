@@ -1,10 +1,10 @@
 'use client';
 
-import {useEffect} from 'react';
 import {useRouter} from 'next/navigation';
+import {useEffect} from 'react';
 
-import {useAppSelector} from '@/store/hooks';
 import {ROUTES} from '@/shared/constants/routes';
+import {useAppSelector} from '@/store/hooks';
 
 export default function AuthLayout({children}: {children: React.ReactNode}) {
   const router = useRouter();

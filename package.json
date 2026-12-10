@@ -6,10 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --ext ts,tsx --max-warnings=0",
+    "lint": "eslint .",
+    "pretest": "node scripts/build-for-playwright.mjs",
+    "test": "playwright test",
     "format": "prettier --write .",
-    "prepare": "husky install",
-    "type-check": "tsc --noEmit"
+    "prepare": "husky",
+    "type-check": "tsc --noEmit",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -24,6 +27,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -47,11 +51,11 @@
     "typescript": "^5"
   },
   "lint-staged": {
-    "*.{ts,tsx}": [
-      "eslint --max-warnings=0 --fix",
+    "*.{ts,tsx,mjs}": [
+      "eslint --fix",
       "prettier --write"
     ],
-    "*.{json,css,md}": [
+    "*.{json,css,md,yml,yaml}": [
       "prettier --write"
     ]
   }

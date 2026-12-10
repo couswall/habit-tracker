@@ -1,5 +1,6 @@
 import {z} from 'zod';
-import {emailSchema} from '@/features/auth/presentation/validation/register.schema';
+
+import {emailSchema} from '@/features/auth/presentation/validation/email.schema';
 
 export const loginSchema = z.object({
   email: emailSchema,
