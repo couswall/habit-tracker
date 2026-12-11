@@ -23,7 +23,6 @@ export default function AuthLayout({
   return (
     <div className="bg-background text-text-primary min-h-screen flex flex-col px-6">
       <div className="flex-1 flex flex-col justify-center max-w-sm mx-auto w-full py-12">
-        {/* Header */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 mb-6 shadow-[0_0_20px_rgba(93,173,226,0.2)]">
             <svg
@@ -44,7 +43,6 @@ export default function AuthLayout({
           <p className="text-text-secondary text-sm font-medium">{subtitle}</p>
         </div>
 
-        {/* Card */}
         <div className="bg-surface border border-border rounded-2xl p-8 shadow-2xl mb-8 transform transition-all animate-in fade-in slide-in-from-bottom-4 duration-500">
           {generalError && (
             <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
@@ -55,7 +53,6 @@ export default function AuthLayout({
           {children}
         </div>
 
-        {/* Footer */}
         <p className="text-center text-sm text-text-muted">
           {footerText}{' '}
           <Link href={footerLinkHref} className="text-primary font-bold hover:underline">

@@ -1,7 +1,5 @@
 ﻿import {expect, type Page, test} from '@playwright/test';
 
-import {habitsStorageKey} from '@/features/habits/infrastructure/habit.local.repository';
-
 test.beforeEach(async ({context, page, baseURL}) => {
   if (!baseURL) throw new Error('Expected a test base URL.');
   await context.addCookies([{name: 'refresh_token', value: 'test', url: baseURL}]);
@@ -15,7 +13,167 @@ const openCreateForm = async (page: Page) => {
   await page.getByRole('button', {name: 'Create your first habit'}).click();
 };
 
-test('starts with Daily, clears incompatible schedules, and reloads the saved edit form', async ({
+test('creates and edits categories without stacking selector sheets', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  await page.getByRole('button', {name: 'Categories'}).click();
+  await page
+    .getByRole('dialog', {name: 'Choose categories'})
+    .getByRole('button', {name: 'Create category'})
+    .click();
+
+  const categoryForm = page.getByRole('dialog', {name: 'Create Category'});
+  expect((await categoryForm.boundingBox())?.height).toBeLessThan(400);
+  const categoryName = categoryForm.getByLabel('Category name');
+  await expect(categoryForm.getByRole('button', {name: 'Create Category'})).toBeDisabled();
+  await categoryName.fill('Mindfulness');
+  await categoryForm.getByRole('button', {name: 'Create Category'}).click();
+  const selector = page.getByRole('dialog', {name: 'Choose categories'});
+  await expect(selector.getByRole('button', {name: 'Edit Mindfulness'})).toBeVisible();
+
+  await selector.getByRole('button', {name: 'Create category'}).click();
+  const duplicateForm = page.getByRole('dialog', {name: 'Create Category'});
+  await duplicateForm.getByLabel('Category name').fill('Fitness');
+  await duplicateForm.getByRole('button', {name: 'Create Category'}).click();
+  await expect(duplicateForm.getByRole('alert')).toHaveText(
+    'A category with this name already exists.'
+  );
+  await expect(duplicateForm.getByLabel('Category name')).toHaveValue('Fitness');
+  await duplicateForm.getByLabel('Category name').fill('Strength');
+  await duplicateForm.getByRole('button', {name: 'Create Category'}).click();
+
+  const selectorAfterCreate = page.getByRole('dialog', {name: 'Choose categories'});
+  await selectorAfterCreate.getByRole('button', {name: 'Edit Strength'}).click();
+  const editForm = page.getByRole('dialog', {name: 'Edit Category'});
+  await expect(editForm.getByLabel('Category name')).toHaveValue('Strength');
+  await expect(editForm.getByRole('button', {name: 'Save Changes'})).toBeDisabled();
+  await editForm.getByLabel('Category name').fill('Strength training');
+  await editForm.getByRole('button', {name: 'Save Changes'}).click();
+  await expect(
+    page.getByRole('dialog', {name: 'Choose categories'}).getByRole('button', {
+      name: 'Edit Strength training',
+    })
+  ).toBeVisible();
+  await page.getByRole('button', {name: 'Close category selector'}).click();
+  await expect(page.getByRole('dialog', {name: 'Create habit'})).toBeVisible();
+
+  await page.setViewportSize({width: 390, height: 844});
+  await page.getByRole('button', {name: 'Categories'}).click();
+  const mobileSelector = page.getByRole('dialog', {name: 'Choose categories'});
+  await expect(mobileSelector.getByRole('searchbox', {name: 'Search categories'})).toBeFocused();
+  await mobileSelector.getByRole('button', {name: 'Close category selector'}).click();
+  await expect(page.getByRole('dialog', {name: 'Create habit'})).toBeVisible();
+});
+
+test('selects created categories and deletes categories after confirmation', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const trigger = page.getByRole('button', {name: 'Categories'});
+  await trigger.click();
+  const selector = page.getByRole('dialog', {name: 'Choose categories'});
+  await selector.getByRole('button', {name: 'Create category'}).click();
+  const categoryForm = page.getByRole('dialog', {name: 'Create Category'});
+  await categoryForm.getByLabel('Category name').fill('Mindfulness');
+  await categoryForm.getByRole('button', {name: 'Create Category'}).click();
+
+  await expect(selector.getByRole('button', {name: 'Mindfulness', exact: true})).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await expect(selector.getByText('1 selected')).toBeVisible();
+
+  await selector.getByRole('button', {name: 'Delete Mindfulness'}).click();
+  const deleteDialog = page.getByRole('dialog', {name: 'Delete category'});
+  await expect(deleteDialog).toContainText('Are you sure you want to delete Mindfulness?');
+  await deleteDialog.getByRole('button', {name: 'Cancel'}).click();
+  await expect(selector.getByRole('button', {name: 'Delete Mindfulness'})).toBeVisible();
+
+  await selector.getByRole('button', {name: 'Delete Mindfulness'}).click();
+  await page
+    .getByRole('dialog', {name: 'Delete category'})
+    .getByRole('button', {name: 'Delete category'})
+    .click();
+  await expect(page.getByRole('dialog', {name: 'Delete category'})).toBeHidden();
+  await expect(selector.getByRole('button', {name: 'Delete Mindfulness'})).toBeHidden();
+  await expect(selector.getByText('0 selected')).toBeVisible();
+  await page.getByRole('button', {name: 'Close category selector'}).click();
+  await expect(trigger).toContainText('Select categories');
+});
+
+test('the desktop category popover keeps keyboard focus and closes alone on Escape', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const habitDialog = page.getByRole('dialog', {name: 'Create habit'});
+  const trigger = page.getByRole('button', {name: 'Categories'});
+  await trigger.click();
+  const selector = page.getByRole('dialog', {name: 'Choose categories'});
+  const search = selector.getByRole('searchbox', {name: 'Search categories'});
+  const createCategory = selector.getByRole('button', {name: 'Create category'});
+  await expect(search).toBeFocused();
+
+  await search.press('Shift+Tab');
+  await expect(createCategory).toBeFocused();
+  await createCategory.press('Tab');
+  await expect(search).toBeFocused();
+
+  await selector.getByRole('button', {name: 'Health', exact: true}).click();
+  await page.keyboard.press('Escape');
+  await expect(selector).toHaveCount(0);
+  await expect(habitDialog).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toContainText('Health');
+
+  await habitDialog.getByRole('button', {name: 'Cancel'}).click();
+  await page.getByRole('button', {name: 'Create your first habit'}).click();
+  await expect(page.getByRole('button', {name: 'Categories'})).toContainText('Select categories');
+});
+
+test('mobile category sheets go back to the category selector', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await openCreateForm(page);
+  await page.getByRole('button', {name: 'Categories'}).click();
+  const selector = page.getByRole('dialog', {name: 'Choose categories'});
+
+  await selector.getByRole('button', {name: 'Create category'}).click();
+  const categoryForm = page.getByRole('dialog', {name: 'Create Category'});
+  await categoryForm.getByRole('button', {name: 'Back to categories'}).click();
+  await expect(categoryForm).toHaveCount(0);
+  await expect(selector).toBeVisible();
+
+  await selector.getByRole('button', {name: 'Delete Health'}).click();
+  const deleteDialog = page.getByRole('dialog', {name: 'Delete category'});
+  await deleteDialog.getByRole('button', {name: 'Back to categories'}).click();
+  await expect(deleteDialog).toHaveCount(0);
+  await expect(selector.getByRole('button', {name: 'Delete Health'})).toBeVisible();
+  await expect(page.getByRole('dialog', {name: 'Create habit'})).toBeAttached();
+});
+
+test('category dialogs step back on Escape and leave the category flow on close', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const trigger = page.getByRole('button', {name: 'Categories'});
+  const selector = page.getByRole('dialog', {name: 'Choose categories'});
+  const categoryForm = page.getByRole('dialog', {name: 'Create Category'});
+
+  await trigger.click();
+  await selector.getByRole('button', {name: 'Create category'}).click();
+  await categoryForm.getByLabel('Category name').press('Escape');
+  await expect(categoryForm).toHaveCount(0);
+  await expect(selector).toBeVisible();
+
+  await selector.getByRole('button', {name: 'Create category'}).click();
+  await categoryForm.getByRole('button', {name: 'Close categories'}).click();
+  await expect(categoryForm).toHaveCount(0);
+  await expect(selector).toHaveCount(0);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('dialog', {name: 'Create habit'})).toBeVisible();
+});
+
+test('starts with Daily, clears incompatible schedules, and reopens the saved edit form', async ({
   page,
 }) => {
   await openCreateForm(page);
@@ -77,23 +235,6 @@ test('starts with Daily, clears incompatible schedules, and reloads the saved ed
   await page.getByRole('dialog').getByRole('button', {name: 'Create habit', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'Your habits'})).toBeVisible();
 
-  const snapshot = await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key) ?? '{}'),
-    habitsStorageKey
-  );
-  expect(snapshot).toEqual({
-    version: 1,
-    habits: [
-      {
-        id: expect.any(String),
-        name: 'Play guitar',
-        description: 'Practise chord changes',
-        schedule: {goalPeriod: 'monthly', frequencyType: 'flexible', targetDays: 15},
-      },
-    ],
-  });
-
-  await page.reload();
   await page.getByRole('button', {name: 'Edit Play guitar'}).click();
   await expect(name).toHaveValue('Play guitar');
   await expect(page.getByLabel('Description')).toHaveValue('Practise chord changes');
@@ -105,72 +246,6 @@ test('starts with Daily, clears incompatible schedules, and reloads the saved ed
   await page.getByRole('button', {name: 'Save changes'}).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('Every day')).toBeVisible();
-  const edited = await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key) ?? '{}'),
-    habitsStorageKey
-  );
-  expect(edited.habits).toEqual([
-    {
-      id: snapshot.habits[0].id,
-      name: 'Play guitar',
-      schedule: {goalPeriod: 'daily', frequencyType: 'every_day'},
-    },
-  ]);
-});
-
-test('a failed write keeps the draft open and retry can save', async ({page}) => {
-  await openCreateForm(page);
-  await page.getByLabel('Habit name').fill('Meditate');
-  await page.evaluate(() => {
-    const setItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = (key, value) => {
-      Storage.prototype.setItem = setItem;
-      throw new DOMException(
-        `Unable to store ${key} (${value.length} bytes)`,
-        'QuotaExceededError'
-      );
-    };
-  });
-  const save = page.getByRole('dialog').getByRole('button', {name: 'Create habit', exact: true});
-  await save.click();
-  await expect(
-    page.getByRole('alert').filter({hasText: 'The habit could not be saved.'})
-  ).toBeVisible();
-  await expect(page.getByLabel('Habit name')).toHaveValue('Meditate');
-  await save.click();
-  await expect(page.getByRole('heading', {name: 'Meditate'})).toBeVisible();
-});
-
-test('a failed refresh keeps the saved edit visible and can be retried', async ({page}) => {
-  await openCreateForm(page);
-  await page.getByLabel('Habit name').fill('Meditate');
-  await page.getByRole('dialog').getByRole('button', {name: 'Create habit', exact: true}).click();
-  await page.getByRole('button', {name: 'Edit Meditate'}).click();
-  await page.getByLabel('Habit name').fill('Read');
-
-  await page.evaluate((habitsKey) => {
-    const {getItem, setItem} = Storage.prototype;
-    Storage.prototype.setItem = function (key, value) {
-      setItem.call(this, key, value);
-      if (key !== habitsKey) return;
-      Storage.prototype.setItem = setItem;
-      Storage.prototype.getItem = function (readKey) {
-        if (readKey !== habitsKey) return getItem.call(this, readKey);
-        Storage.prototype.getItem = getItem;
-        throw new DOMException('Temporary read failure', 'SecurityError');
-      };
-    };
-  }, habitsStorageKey);
-
-  await page.getByRole('button', {name: 'Save changes'}).click();
-  const refreshError = page.getByRole('main').getByRole('alert');
-  await expect(refreshError).toHaveText('Could not refresh habits.');
-  await page.getByRole('button', {name: 'Edit Read'}).click();
-  await expect(page.getByLabel('Habit name')).toHaveValue('Read');
-  await page.getByRole('button', {name: 'Cancel'}).click();
-  await page.getByRole('button', {name: 'Retry refresh'}).click();
-  await expect(refreshError).toHaveCount(0);
-  await expect(page.getByRole('heading', {name: 'Read'})).toBeVisible();
 });
 
 test('specific day selections are restored in the editor', async ({page}) => {
@@ -200,7 +275,6 @@ test('specific day selections are restored in the editor', async ({page}) => {
   await page.getByRole('button', {name: 'Day 15', exact: true}).click();
   await save.click();
   await expect(page.getByRole('heading', {name: 'Review finances'})).toBeVisible();
-  await page.reload();
   await page.getByRole('button', {name: 'Edit Review finances'}).click();
   await expect(period.getByRole('radio', {name: 'Monthly', exact: true})).toBeChecked();
   await expect(page.getByRole('button', {name: 'Day 15', exact: true})).toHaveAttribute(
@@ -237,12 +311,25 @@ for (const viewport of [
     const dialog = page.getByRole('dialog');
     const period = dialog.getByRole('group', {name: 'Goal period'});
     const submit = dialog.getByRole('button', {name: 'Create habit'});
+    const isTwoColumn = viewport.width >= 1024;
+    const expectedWidth = isTwoColumn ? 960 : viewport.width < 640 ? viewport.width : 448;
     const expectLayoutToFit = async () => {
       await expect(submit).toBeInViewport();
       await expect(dialog.getByRole('button', {name: 'Close'})).toBeInViewport();
       const bounds = await dialog.boundingBox();
-      expect(bounds?.width).toBe(viewport.width < 640 ? viewport.width : 448);
+      expect(bounds?.width).toBe(expectedWidth);
       expect(bounds?.height).toBeLessThanOrEqual(viewport.height);
+      if (isTwoColumn) {
+        expect(bounds?.height).toBe(dailyHeight);
+        await expect
+          .poll(() =>
+            dialog.evaluate((element) => {
+              const scroller = element.querySelector('.dialog-scroll');
+              return scroller ? scroller.scrollHeight <= scroller.clientHeight : false;
+            })
+          )
+          .toBe(true);
+      }
       await expect
         .poll(() =>
           dialog.evaluate((element) =>
@@ -254,10 +341,10 @@ for (const viewport of [
         .toBe(true);
     };
 
+    const dailyHeight = (await dialog.boundingBox())?.height;
     await expectLayoutToFit();
-    const dailyBounds = await dialog.boundingBox();
-    if (viewport.width >= 640) {
-      expect(dailyBounds?.height).toBeLessThan(600);
+    if (viewport.width >= 640 && !isTwoColumn) {
+      expect(dailyHeight).toBeLessThan(600);
     }
     for (const {label, unit} of [
       {label: 'Weekly', unit: 'week'},

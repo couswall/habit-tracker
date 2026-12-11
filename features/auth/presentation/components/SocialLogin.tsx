@@ -8,7 +8,6 @@ interface SocialLoginProps {
 export default function SocialLogin({label, onClick}: Readonly<SocialLoginProps>) {
   return (
     <>
-      {/* Divider */}
       <div className="relative my-8">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-border" />
@@ -18,7 +17,6 @@ export default function SocialLogin({label, onClick}: Readonly<SocialLoginProps>
         </div>
       </div>
 
-      {/* Google Sign-In */}
       <button
         type="button"
         onClick={onClick}

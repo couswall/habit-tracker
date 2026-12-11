@@ -71,7 +71,11 @@ const HabitScheduleField = ({
 
   return (
     <>
-      <div>
+      <div
+        className={
+          schedule.goalPeriod === HABIT_PERIOD.DAILY ? 'lg:flex lg:flex-1 lg:flex-col' : ''
+        }
+      >
         <RadioGroup
           legend="Goal period"
           name={`${formId}-period`}
@@ -82,7 +86,10 @@ const HabitScheduleField = ({
           onChange={(period) => changeSchedule(defaultSchedule(period))}
         />
         {schedule.goalPeriod === HABIT_PERIOD.DAILY && (
-          <p role="status" className="mt-2 text-xs text-text-secondary">
+          <p
+            role="status"
+            className="mt-2 text-xs text-text-secondary lg:mt-4 lg:flex lg:flex-1 lg:items-center lg:justify-center lg:rounded-xl lg:border lg:border-dashed lg:border-border-light lg:p-6 lg:text-center lg:text-sm"
+          >
             This habit is scheduled for every day.
           </p>
         )}
@@ -92,6 +99,7 @@ const HabitScheduleField = ({
         <>
           <RadioGroup
             legend="Frequency"
+            layout="responsive-columns"
             disabled={disabled}
             name={`${formId}-frequency`}
             options={[

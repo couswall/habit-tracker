@@ -7,6 +7,7 @@ const RadioGroup = <T extends string>({
   value,
   onChange,
   appearance = 'cards',
+  layout = 'stacked',
   disabled = false,
 }: {
   legend: string;
@@ -15,6 +16,7 @@ const RadioGroup = <T extends string>({
   value: T;
   onChange: (value: T) => void;
   appearance?: 'cards' | 'segmented';
+  layout?: 'stacked' | 'responsive-columns';
   disabled?: boolean;
 }) => {
   const id = useId();
@@ -27,7 +29,7 @@ const RadioGroup = <T extends string>({
         className={
           segmented
             ? 'flex gap-1 rounded-xl border border-border-light bg-surface-inset p-1'
-            : 'space-y-2.5'
+            : `space-y-2.5 ${layout === 'responsive-columns' ? 'lg:grid lg:grid-cols-2 lg:gap-2.5 lg:space-y-0' : ''}`
         }
       >
         {options.map(({value: optionValue, label, description, icon}) => {
