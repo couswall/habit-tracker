@@ -58,15 +58,15 @@ body {
     @apply mt-1.5 ml-1 text-xs text-danger;
   }
 
-  .habit-editor .form-label {
+  .form-compact .form-label {
     @apply mb-1.5 ml-0 text-sm font-medium tracking-normal text-text-primary normal-case;
   }
 
-  .habit-editor .form-control {
+  .form-compact .form-control {
     @apply bg-surface-inset px-3.5 py-2.5 text-sm placeholder:text-text-secondary/80 hover:border-text-secondary/50 focus:border-primary focus:ring-primary/50 disabled:opacity-50 aria-invalid:hover:border-danger/60 aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/30;
   }
 }
 
-.habit-editor textarea.form-control {
+.form-compact textarea.form-control {
   resize: none;
 }

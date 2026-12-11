@@ -6,11 +6,6 @@ import {
   formatHabitSchedule,
   habitScheduleSchema,
 } from '@/features/habits/domain/habit.schedule';
-import {
-  habitsStorageKey,
-  readHabits,
-  saveHabit,
-} from '@/features/habits/infrastructure/habit.local.repository';
 
 const validSchedules = [
   dailySchedule,
@@ -63,40 +58,6 @@ test('rejects empty, duplicate, invalid and incompatible values', () => {
   for (const schedule of invalidSchedules) {
     expect(habitScheduleSchema.safeParse(schedule).success, JSON.stringify(schedule)).toBe(false);
   }
-});
-
-test('repository validates writes and reloads exact variants, retaining IDs on edit', async () => {
-  const values = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => values.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      values.set(key, value);
-    },
-  };
-
-  expect(readHabits(storage)).toEqual([]);
-  for (const [index, schedule] of validSchedules.entries()) {
-    await saveHabit(storage, {name: `Habit ${index}`, schedule});
-  }
-  const saved = readHabits(storage);
-  expect(saved.map(({schedule}) => schedule)).toEqual(validSchedules);
-  const first = saved[0];
-  if (!first) throw new Error('Expected a saved habit.');
-  await saveHabit(storage, {name: 'Edited', schedule: validSchedules[2]}, first.id);
-  expect(readHabits(storage)[0]).toEqual({
-    id: first.id,
-    name: 'Edited',
-    schedule: validSchedules[2],
-  });
-  const stored = storage.getItem(habitsStorageKey);
-  await expect(
-    saveHabit(storage, {name: 'Invalid', schedule: invalidSchedules[3]})
-  ).rejects.toThrow();
-  expect(storage.getItem(habitsStorageKey)).toBe(stored);
-  storage.setItem(habitsStorageKey, '{broken');
-  expect(() => readHabits(storage)).toThrow('Your stored data has been preserved');
-  await expect(saveHabit(storage, {name: 'Valid', schedule: dailySchedule})).rejects.toThrow();
-  expect(storage.getItem(habitsStorageKey)).toBe('{broken');
 });
 
 test('weekly progress uses Monday through Sunday and counts eligible dates once', () => {

@@ -4,12 +4,33 @@ import {type ReactNode, useEffect, useId, useRef} from 'react';
 
 import Button from '@/components/atoms/Button';
 
+const variants = {
+  fullscreen: {
+    dialog:
+      'inset-0 m-auto h-dvh max-h-dvh max-w-none sm:h-fit sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-2xl sm:border sm:border-border-light sm:shadow-2xl',
+    content: 'h-full',
+    title: 'text-xl',
+    dismissOnBackdrop: false,
+  },
+  sheet: {
+    dialog:
+      'inset-x-0 top-auto bottom-0 mx-auto my-0 h-auto max-h-[85dvh] max-w-md rounded-t-2xl border border-b-0 border-border-light shadow-[0_24px_60px_rgb(0_0_0/45%)] sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:max-w-[26.25rem] sm:rounded-2xl sm:border-b',
+    content: 'h-auto',
+    title: 'text-lg',
+    dismissOnBackdrop: true,
+  },
+};
+
 const Dialog = ({
   title,
   description,
   children,
   actions,
   onClose,
+  onBack,
+  backLabel = 'Back',
+  closeLabel = 'Close',
+  variant = 'fullscreen',
   busy = false,
   className = '',
 }: {
@@ -18,12 +39,19 @@ const Dialog = ({
   children: ReactNode;
   actions?: ReactNode;
   onClose: () => void;
+  onBack?: () => void;
+  backLabel?: string;
+  closeLabel?: string;
+  variant?: keyof typeof variants;
   busy?: boolean;
   className?: string;
 }) => {
   const titleId = useId();
   const descriptionId = titleId + '-description';
   const dialog = useRef<HTMLDialogElement>(null);
+  const styles = variants[variant];
+  // Escape and backdrop clicks step back when the dialog is a step in a flow.
+  const dismiss = onBack ?? onClose;
 
   useEffect(() => {
     const element = dialog.current;
@@ -42,27 +70,45 @@ const Dialog = ({
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
         event.preventDefault();
-        if (!busy) onClose();
+        if (!busy) dismiss();
       }}
-      className={`fixed inset-0 m-auto h-dvh max-h-dvh w-full max-w-none overflow-hidden bg-background text-text-primary backdrop:bg-backdrop/95 sm:h-fit sm:max-h-[calc(100dvh-2rem)] sm:max-w-md sm:rounded-2xl sm:border sm:border-border-light sm:shadow-2xl ${className}`}
+      onClick={(event) => {
+        if (styles.dismissOnBackdrop && event.target === event.currentTarget && !busy) dismiss();
+      }}
+      className={`fixed w-full overflow-hidden bg-background text-text-primary backdrop:bg-backdrop/95 ${styles.dialog} ${className}`}
     >
-      <div className="flex h-full max-h-[inherit] flex-col">
+      <div className={`flex max-h-[inherit] flex-col ${styles.content}`}>
         <header className="flex shrink-0 items-start justify-between gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 sm:px-7 sm:pt-7">
-          <div>
-            <h1 id={titleId} className="text-xl font-bold tracking-tight">
-              {title}
-            </h1>
-            {description && (
-              <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
-                {description}
-              </p>
+          <div className="flex min-w-0 items-start gap-2">
+            {onBack && (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={backLabel}
+                className="-mt-1 -ml-2 shrink-0 rounded-full sm:hidden"
+                disabled={busy}
+                onClick={onBack}
+              >
+                <span aria-hidden="true">←</span>
+              </Button>
             )}
+            <div className="min-w-0">
+              <h1 id={titleId} className={`font-bold tracking-tight ${styles.title}`}>
+                {title}
+              </h1>
+              {description && (
+                <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
+                  {description}
+                </p>
+              )}
+            </div>
           </div>
           <Button
             type="button"
             size="icon"
             variant="ghost"
-            aria-label="Close"
+            aria-label={closeLabel}
             className="-mt-1 -mr-2 rounded-full"
             disabled={busy}
             onClick={onClose}

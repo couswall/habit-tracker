@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 
 const SchedulePanel = ({children, summary}: {children: ReactNode; summary: string}) => (
-  <div className="space-y-4 rounded-2xl border border-border-light bg-surface-inset p-3 sm:p-4">
+  <div className="space-y-4 rounded-2xl border border-border-light bg-surface-inset p-3 sm:p-4 lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:px-0 lg:pt-4 lg:pb-0">
     {children}
     <div className="flex items-start gap-2 pt-2 text-xs text-text-secondary">
       <span

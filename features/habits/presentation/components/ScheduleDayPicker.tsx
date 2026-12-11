@@ -85,7 +85,7 @@ const ScheduleDayPicker = ({
             aria-label={accessibleLabel}
             aria-pressed={pressed}
             onClick={toggle}
-            className={`grid min-h-10 cursor-pointer place-content-center place-items-center rounded-xl px-0.5 text-xs font-medium transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:active:scale-100 ${unit === 'week' ? 'min-h-11 gap-0.5 sm:min-h-12' : 'sm:min-h-9'} ${pressed ? 'bg-primary font-bold text-on-primary shadow-md shadow-primary/35' : 'bg-surface text-text-secondary hover:bg-surface-raised hover:text-text-primary'}`}
+            className={`grid min-h-10 cursor-pointer place-content-center place-items-center rounded-xl px-0.5 text-xs font-medium transition active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:active:scale-100 ${unit === 'week' ? 'min-h-11 gap-0.5 sm:min-h-12' : 'sm:min-h-9 lg:min-h-8'} ${pressed ? 'bg-primary font-bold text-on-primary shadow-md shadow-primary/35' : 'bg-surface text-text-secondary hover:bg-surface-raised hover:text-text-primary'}`}
           >
             {label}
             {unit === 'week' && (
