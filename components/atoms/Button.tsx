@@ -1,14 +1,16 @@
 import {type ButtonHTMLAttributes} from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'ghost-danger' | 'danger';
   size?: 'default' | 'compact' | 'icon' | 'pill' | 'small-icon';
 }
 
+const textLayout = 'inline-flex items-center justify-center gap-2';
+
 const sizes = {
-  default: 'mt-2 w-full rounded-xl py-4 font-bold',
-  compact: 'min-h-11 rounded-xl px-5 text-sm font-semibold',
-  pill: 'min-h-11 rounded-full px-5 text-sm font-semibold sm:min-h-10',
+  default: `${textLayout} mt-2 w-full rounded-xl py-4 font-bold`,
+  compact: `${textLayout} min-h-11 rounded-xl px-5 text-sm font-semibold`,
+  pill: `${textLayout} min-h-11 rounded-full px-5 text-sm font-semibold sm:min-h-10`,
   'small-icon': 'grid size-8 shrink-0 place-items-center rounded-lg text-lg',
   icon: 'grid size-11 shrink-0 place-items-center rounded-xl text-xl',
 };
@@ -18,6 +20,7 @@ const variants = {
   secondary: 'bg-secondary text-background shadow-lg shadow-secondary/30 hover:bg-secondary/90',
   outline: 'border border-border-light bg-transparent text-text-primary hover:bg-surface',
   ghost: 'bg-transparent text-text-secondary hover:bg-white/5 hover:text-text-primary',
+  'ghost-danger': 'bg-transparent text-text-secondary hover:bg-danger/10 hover:text-danger',
   danger: 'bg-danger text-background hover:bg-danger/90',
 };
 
