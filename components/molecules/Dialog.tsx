@@ -1,8 +1,10 @@
 ﻿'use client';
 
-import {type ReactNode, useEffect, useId, useRef} from 'react';
+import {type ReactNode, useId, useLayoutEffect, useRef} from 'react';
 
 import Button from '@/components/atoms/Button';
+import ArrowLeftIcon from '@/components/atoms/icons/ArrowLeftIcon';
+import CloseIcon from '@/components/atoms/icons/CloseIcon';
 
 const variants = {
   fullscreen: {
@@ -53,7 +55,9 @@ const Dialog = ({
   // Escape and backdrop clicks step back when the dialog is a step in a flow.
   const dismiss = onBack ?? onClose;
 
-  useEffect(() => {
+  // A layout effect runs before the content's mount effects, so content can move focus
+  // after showModal() sets the default, and the opener is captured before that.
+  useLayoutEffect(() => {
     const element = dialog.current;
     const opener = document.activeElement;
     element?.showModal();
@@ -84,13 +88,14 @@ const Dialog = ({
               <Button
                 type="button"
                 size="icon"
+                shape="round"
                 variant="ghost"
                 aria-label={backLabel}
-                className="-mt-1 -ml-2 shrink-0 rounded-full sm:hidden"
+                className="-mt-1 -ml-2 sm:hidden"
                 disabled={busy}
                 onClick={onBack}
               >
-                <span aria-hidden="true">←</span>
+                <ArrowLeftIcon className="size-5" />
               </Button>
             )}
             <div className="min-w-0">
@@ -107,16 +112,14 @@ const Dialog = ({
           <Button
             type="button"
             size="icon"
+            shape="round"
             variant="ghost"
             aria-label={closeLabel}
-            className="-mt-1 -mr-2 rounded-full"
+            className="-mt-1 -mr-2"
             disabled={busy}
             onClick={onClose}
           >
-            <span
-              aria-hidden="true"
-              className="grid size-5 place-items-center before:col-start-1 before:row-start-1 before:h-0.5 before:w-4 before:rotate-45 before:rounded-full before:bg-current after:col-start-1 after:row-start-1 after:h-0.5 after:w-4 after:-rotate-45 after:rounded-full after:bg-current"
-            />
+            <CloseIcon className="size-5" />
           </Button>
         </header>
         <div className="dialog-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 sm:px-7 sm:pb-3">

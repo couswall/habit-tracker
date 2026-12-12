@@ -54,6 +54,11 @@ body {
     @apply w-full rounded-xl border border-border-light bg-background/50 px-4 py-3.5 text-text-primary placeholder:text-text-muted transition-all focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/50 aria-invalid:border-danger/60 aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/30;
   }
 
+  /* A small field inside a popover or sheet. The container sets the background. */
+  .form-control-sm {
+    @apply w-full rounded-lg border border-border-light px-2.5 py-2 text-sm text-text-primary placeholder:text-text-secondary/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 aria-invalid:border-danger/60 aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/30;
+  }
+
   .form-error {
     @apply mt-1.5 ml-1 text-xs text-danger;
   }

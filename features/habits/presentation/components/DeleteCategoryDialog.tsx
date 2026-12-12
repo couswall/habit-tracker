@@ -45,13 +45,21 @@ const DeleteCategoryDialog = ({
       variant="sheet"
       actions={
         <>
-          <Button type="button" variant="ghost" size="pill" onClick={onBack} disabled={isDeleting}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="medium"
+            shape="round"
+            onClick={onBack}
+            disabled={isDeleting}
+          >
             Cancel
           </Button>
           <Button
             type="button"
             variant="danger"
-            size="pill"
+            size="medium"
+            shape="round"
             className="disabled:opacity-70"
             onClick={() => void confirmDelete()}
             disabled={isDeleting}

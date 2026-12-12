@@ -1,15 +1,12 @@
 'use client';
 
-import {type ReactNode, useEffect, useEffectEvent, useId, useRef, useState} from 'react';
+import {useId, useRef, useState} from 'react';
 
 import PlusIcon from '@/components/atoms/icons/PlusIcon';
 import SearchIcon from '@/components/atoms/icons/SearchIcon';
-import Dialog from '@/components/molecules/Dialog';
+import ResponsivePopover from '@/components/molecules/ResponsivePopover';
 import type {Category} from '@/features/habits/domain/category.entity';
 import CategoryOption from '@/features/habits/presentation/components/CategoryOption';
-import {useMediaQuery} from '@/shared/hooks/useMediaQuery';
-
-const DESKTOP_QUERY = '(min-width: 640px)';
 
 const CategorySelector = ({
   categories,
@@ -31,14 +28,9 @@ const CategorySelector = ({
   const [query, setQuery] = useState('');
   const searchId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const filteredCategories = categories.filter((category) =>
     category.name.toLowerCase().includes(query.trim().toLowerCase())
   );
-
-  useEffect(() => {
-    searchRef.current?.focus();
-  }, [isDesktop]);
 
   const toggleCategory = (categoryId: string) => {
     onChange(
@@ -48,8 +40,15 @@ const CategorySelector = ({
     );
   };
 
-  const content = (
-    <>
+  return (
+    <ResponsivePopover
+      title="Choose categories"
+      closeLabel="Close category selector"
+      popoverClassName="right-0 left-0 rounded-xl"
+      sheetClassName="overflow-hidden rounded-xl border border-border-light bg-surface-inset"
+      initialFocusRef={searchRef}
+      onClose={onClose}
+    >
       <div className="border-b border-border-light p-3">
         <label className="sr-only" htmlFor={searchId}>
           Search categories
@@ -63,7 +62,7 @@ const CategorySelector = ({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search categories..."
-            className="w-full rounded-lg border border-border-light bg-surface py-2 pr-3 pl-9 text-sm text-text-primary transition-all placeholder:text-text-secondary/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="form-control-sm bg-surface pr-3 pl-9"
           />
         </div>
       </div>
@@ -107,82 +106,7 @@ const CategorySelector = ({
           Create category
         </button>
       </div>
-    </>
-  );
-
-  if (isDesktop) return <CategoryPopover onClose={onClose}>{content}</CategoryPopover>;
-
-  return (
-    <Dialog
-      variant="sheet"
-      title="Choose categories"
-      closeLabel="Close category selector"
-      onClose={onClose}
-    >
-      <div className="overflow-hidden rounded-xl border border-border-light bg-surface-inset">
-        {content}
-      </div>
-    </Dialog>
-  );
-};
-
-// A modal popover anchored to its trigger inside the habit editor's dialog. It is not a
-// Dialog because showModal() moves content to the top layer, which loses the anchoring.
-// The scrim blocks outside clicks, Tab stays inside, and Escape is captured so it closes
-// only the popover and not the habit editor.
-const CategoryPopover = ({children, onClose}: {children: ReactNode; onClose: () => void}) => {
-  const popoverRef = useRef<HTMLElement>(null);
-
-  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-
-    if (event.key !== 'Tab') return;
-    const focusable = Array.from(
-      popoverRef.current?.querySelectorAll<HTMLElement>(
-        'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
-      ) ?? []
-    );
-    const first = focusable.at(0);
-    const last = focusable.at(-1);
-    if (first === undefined || last === undefined) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
-
-  useEffect(() => {
-    document.addEventListener('keydown', handleKeyDown, true);
-    return () => document.removeEventListener('keydown', handleKeyDown, true);
-  }, []);
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-label="Close category selector"
-        tabIndex={-1}
-        className="fixed inset-0 z-30 bg-transparent"
-        onClick={onClose}
-      />
-      <section
-        ref={popoverRef}
-        aria-label="Choose categories"
-        role="dialog"
-        aria-modal="true"
-        className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-border-light bg-surface-inset shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
-      >
-        {children}
-      </section>
-    </>
+    </ResponsivePopover>
   );
 };
 

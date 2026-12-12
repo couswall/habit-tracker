@@ -1,5 +1,7 @@
 import {type ReactNode, useId} from 'react';
 
+import CheckIcon from '@/components/atoms/icons/CheckIcon';
+
 const RadioGroup = <T extends string>({
   legend,
   name,
@@ -81,9 +83,9 @@ const RadioGroup = <T extends string>({
               {!segmented && (
                 <span
                   aria-hidden="true"
-                  className="grid size-5 shrink-0 place-items-center rounded-full border-2 border-text-muted text-xs text-transparent group-has-checked:border-primary group-has-checked:bg-primary group-has-checked:text-on-primary"
+                  className="grid size-5 shrink-0 place-items-center rounded-full border-2 border-text-muted text-transparent group-has-checked:border-primary group-has-checked:bg-primary group-has-checked:text-on-primary"
                 >
-                  &#10003;
+                  <CheckIcon className="size-3" strokeWidth={3} />
                 </span>
               )}
             </label>
