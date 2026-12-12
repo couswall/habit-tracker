@@ -1,10 +1,5 @@
 import {type ButtonHTMLAttributes} from 'react';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'ghost-danger' | 'danger';
-  size?: 'default' | 'compact' | 'icon' | 'pill' | 'small-icon';
-}
-
 const textLayout = 'inline-flex items-center justify-center gap-2';
 
 const sizes = {
@@ -12,7 +7,9 @@ const sizes = {
   compact: `${textLayout} min-h-11 rounded-xl px-5 text-sm font-semibold`,
   pill: `${textLayout} min-h-11 rounded-full px-5 text-sm font-semibold sm:min-h-10`,
   'small-icon': 'grid size-8 shrink-0 place-items-center rounded-lg text-lg',
+  'small-round-icon': 'grid size-8 shrink-0 place-items-center rounded-full text-lg',
   icon: 'grid size-11 shrink-0 place-items-center rounded-xl text-xl',
+  'round-icon': 'grid size-11 shrink-0 place-items-center rounded-full text-xl',
 };
 
 const variants = {
@@ -23,6 +20,11 @@ const variants = {
   'ghost-danger': 'bg-transparent text-text-secondary hover:bg-danger/10 hover:text-danger',
   danger: 'bg-danger text-background hover:bg-danger/90',
 };
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: keyof typeof variants;
+  size?: keyof typeof sizes;
+}
 
 const Button = ({
   children,

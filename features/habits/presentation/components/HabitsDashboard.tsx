@@ -39,7 +39,14 @@ const HabitsDashboard = () => {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4"
                 >
                   <div className="min-w-0 break-words">
-                    <h2 className="font-semibold">{habit.name}</h2>
+                    <h2 className="flex items-center gap-2 font-semibold">
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{backgroundColor: habit.color}}
+                      />
+                      {habit.name}
+                    </h2>
                     {habit.description && (
                       <p className="whitespace-pre-wrap text-sm text-text-secondary">
                         {habit.description}

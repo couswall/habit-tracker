@@ -1,0 +1,60 @@
+'use client';
+
+import {type ReactNode, type RefObject, useEffect} from 'react';
+
+import Dialog from '@/components/molecules/Dialog';
+import Popover from '@/components/molecules/Popover';
+import {useMediaQuery} from '@/shared/hooks/useMediaQuery';
+
+const DESKTOP_QUERY = '(min-width: 640px)';
+
+// An anchored Popover on wider screens and a bottom-sheet Dialog on narrow ones.
+const ResponsivePopover = ({
+  title,
+  closeLabel,
+  popoverClassName,
+  showPopoverHeader,
+  sheetClassName,
+  initialFocusRef,
+  children,
+  onClose,
+}: {
+  title: string;
+  closeLabel: string;
+  popoverClassName: string;
+  showPopoverHeader?: boolean;
+  sheetClassName?: string;
+  initialFocusRef: RefObject<HTMLElement | null>;
+  children: ReactNode;
+  onClose: () => void;
+}) => {
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+
+  // Switching variants remounts the children, so focus is restored on every switch.
+  // This runs after the Dialog's showModal() effect, so it wins over the default focus.
+  useEffect(() => {
+    initialFocusRef.current?.focus();
+  }, [isDesktop, initialFocusRef]);
+
+  if (isDesktop) {
+    return (
+      <Popover
+        title={title}
+        closeLabel={closeLabel}
+        showHeader={showPopoverHeader}
+        className={popoverClassName}
+        onClose={onClose}
+      >
+        {children}
+      </Popover>
+    );
+  }
+
+  return (
+    <Dialog variant="sheet" title={title} closeLabel={closeLabel} onClose={onClose}>
+      <div className={sheetClassName}>{children}</div>
+    </Dialog>
+  );
+};
+
+export default ResponsivePopover;

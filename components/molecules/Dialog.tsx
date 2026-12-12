@@ -3,6 +3,7 @@
 import {type ReactNode, useEffect, useId, useRef} from 'react';
 
 import Button from '@/components/atoms/Button';
+import CloseIcon from '@/components/atoms/icons/CloseIcon';
 
 const variants = {
   fullscreen: {
@@ -83,10 +84,10 @@ const Dialog = ({
             {onBack && (
               <Button
                 type="button"
-                size="icon"
+                size="round-icon"
                 variant="ghost"
                 aria-label={backLabel}
-                className="-mt-1 -ml-2 shrink-0 rounded-full sm:hidden"
+                className="-mt-1 -ml-2 sm:hidden"
                 disabled={busy}
                 onClick={onBack}
               >
@@ -106,17 +107,14 @@ const Dialog = ({
           </div>
           <Button
             type="button"
-            size="icon"
+            size="round-icon"
             variant="ghost"
             aria-label={closeLabel}
-            className="-mt-1 -mr-2 rounded-full"
+            className="-mt-1 -mr-2"
             disabled={busy}
             onClick={onClose}
           >
-            <span
-              aria-hidden="true"
-              className="grid size-5 place-items-center before:col-start-1 before:row-start-1 before:h-0.5 before:w-4 before:rotate-45 before:rounded-full before:bg-current after:col-start-1 after:row-start-1 after:h-0.5 after:w-4 after:-rotate-45 after:rounded-full after:bg-current"
-            />
+            <CloseIcon className="size-5" />
           </Button>
         </header>
         <div className="dialog-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 sm:px-7 sm:pb-3">

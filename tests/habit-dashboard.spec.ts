@@ -248,6 +248,81 @@ test('starts with Daily, clears incompatible schedules, and reopens the saved ed
   await expect(page.getByText('Every day')).toBeVisible();
 });
 
+test('chooses a habit colour and restores it in the editor', async ({page}) => {
+  await openCreateForm(page);
+  const colour = page.getByRole('group', {name: 'Colour', exact: true});
+
+  await expect(colour.getByRole('radio')).toHaveCount(4);
+  await expect(colour.getByRole('radio', {name: 'Sky'})).toBeChecked();
+  await colour.getByRole('radio', {name: 'Sky'}).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(colour.getByRole('radio', {name: 'Green'})).toBeChecked();
+  await colour.getByRole('radio', {name: 'Lavender'}).locator('..').click();
+  await expect(colour.getByRole('radio', {name: 'Lavender'})).toBeChecked();
+  await expect(colour.getByRole('radio', {name: 'Green'})).not.toBeChecked();
+
+  await page.getByLabel('Habit name').fill('Read a book');
+  await page.getByRole('dialog').getByRole('button', {name: 'Create habit', exact: true}).click();
+  await page.getByRole('button', {name: 'Edit Read a book'}).click();
+  await expect(colour.getByRole('radio', {name: 'Lavender'})).toBeChecked();
+});
+
+test('the desktop colour catalogue selects, resets and keeps the choice visible', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const habitDialog = page.getByRole('dialog', {name: 'Create habit'});
+  const colour = page.getByRole('group', {name: 'Colour', exact: true});
+  const more = colour.getByRole('button', {name: 'More colours'});
+  const picker = page.getByRole('dialog', {name: 'Choose colour'});
+  const catalogue = picker.getByRole('group', {name: 'Colour catalogue'});
+
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(catalogue.getByRole('radio')).toHaveCount(20);
+  await expect(catalogue.getByRole('radio', {name: 'Sky'})).toBeChecked();
+  await expect(catalogue.getByRole('radio', {name: 'Sky'})).toBeFocused();
+
+  await catalogue.getByRole('radio', {name: 'Coral'}).locator('..').click();
+  await expect(catalogue.getByRole('radio', {name: 'Coral'})).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(picker).toHaveCount(0);
+  await expect(habitDialog).toBeVisible();
+  await expect(more).toBeFocused();
+  await expect(colour.getByRole('radio', {name: 'Coral'})).toBeChecked();
+  await expect(colour.getByRole('radio')).toHaveCount(5);
+
+  await more.click();
+  await picker.getByRole('button', {name: 'Reset colour'}).click();
+  await expect(catalogue.getByRole('radio', {name: 'Sky'})).toBeChecked();
+  await catalogue.getByRole('radio', {name: 'Teal'}).locator('..').click();
+  await picker.getByRole('button', {name: 'Close colour picker'}).click();
+  await expect(picker).toHaveCount(0);
+  await expect(colour.getByRole('radio', {name: 'Coral'})).toHaveCount(0);
+  await expect(colour.getByRole('radio', {name: 'Teal'})).toBeChecked();
+
+  await page.getByLabel('Habit name').fill('Meditate');
+  await habitDialog.getByRole('button', {name: 'Create habit', exact: true}).click();
+  await page.getByRole('button', {name: 'Edit Meditate'}).click();
+  await expect(colour.getByRole('radio', {name: 'Teal'})).toBeChecked();
+});
+
+test('the mobile colour catalogue opens as a sheet', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await openCreateForm(page);
+  const colour = page.getByRole('group', {name: 'Colour', exact: true});
+  await colour.getByRole('button', {name: 'More colours'}).click();
+
+  const sheet = page.getByRole('dialog', {name: 'Choose colour'});
+  await expect(sheet.getByRole('radio')).toHaveCount(20);
+  await sheet.getByRole('radio', {name: 'Mint'}).locator('..').click();
+  await sheet.getByRole('button', {name: 'Close colour picker'}).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByRole('dialog', {name: 'Create habit'})).toBeVisible();
+  await expect(colour.getByRole('radio', {name: 'Mint'})).toBeChecked();
+});
+
 test('specific day selections are restored in the editor', async ({page}) => {
   await openCreateForm(page);
   const period = page.getByRole('group', {name: 'Goal period'});
@@ -344,7 +419,7 @@ for (const viewport of [
     const dailyHeight = (await dialog.boundingBox())?.height;
     await expectLayoutToFit();
     if (viewport.width >= 640 && !isTwoColumn) {
-      expect(dailyHeight).toBeLessThan(600);
+      expect(dailyHeight).toBeLessThan(680);
     }
     for (const {label, unit} of [
       {label: 'Weekly', unit: 'week'},

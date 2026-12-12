@@ -13,7 +13,9 @@ import type {Habit, HabitWrite} from '@/features/habits/domain/habit.entity';
 import {dailySchedule} from '@/features/habits/domain/habit.schedule';
 import CategoryFlowDialogs from '@/features/habits/presentation/components/CategoryFlowDialogs';
 import HabitCategoryField from '@/features/habits/presentation/components/HabitCategoryField';
+import HabitColorField from '@/features/habits/presentation/components/HabitColorField/HabitColorField';
 import HabitScheduleField from '@/features/habits/presentation/components/HabitScheduleField';
+import {DEFAULT_HABIT_COLOR} from '@/features/habits/presentation/constants/habit-color.catalogue';
 import type {CategoryStore} from '@/features/habits/presentation/hooks/useCategories';
 import {useCategoryEditor} from '@/features/habits/presentation/hooks/useCategoryEditor';
 import {
@@ -46,6 +48,7 @@ const HabitForm = ({
     defaultValues: {
       name: habit?.name ?? '',
       description: habit?.description ?? '',
+      color: habit?.color ?? DEFAULT_HABIT_COLOR,
       schedule: habit?.schedule ?? dailySchedule,
     },
   });
@@ -115,6 +118,7 @@ const HabitForm = ({
               {...register('description')}
             />
             <HabitCategoryField editor={categoryEditor} disabled={isSubmitting} />
+            <HabitColorField control={control} disabled={isSubmitting} />
           </div>
 
           <section
