@@ -1,6 +1,6 @@
 'use client';
 
-import HabitsDashboard from '@/features/habits/presentation/components/HabitsDashboard';
+import HabitsDashboard from '@/features/habits/components/HabitsDashboard';
 
 const DashboardPage = () => {
   return <HabitsDashboard />;

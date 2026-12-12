@@ -1,11 +1,8 @@
 'use client';
 
-import {RegisterUseCase} from '@/features/auth/application/use-cases/register.use-case';
-import {authRepository} from '@/features/auth/infrastructure/repositories';
-import RegisterScreen from '@/features/auth/presentation/components/RegisterScreen/RegisterScreen';
-
-const register = new RegisterUseCase(authRepository);
+import {register} from '@/features/auth/api/auth.api';
+import RegisterScreen from '@/features/auth/components/RegisterScreen/RegisterScreen';
 
 export default function RegisterPage() {
-  return <RegisterScreen onRegister={(data) => register.execute(data)} />;
+  return <RegisterScreen onRegister={register} />;
 }

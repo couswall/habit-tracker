@@ -1,7 +1,7 @@
 import {expect, test} from '@playwright/test';
 
-import {habitSchema} from '@/features/habits/domain/habit.entity';
-import {dailySchedule} from '@/features/habits/domain/habit.schedule';
+import {habitSchema} from '@/features/habits/schemas/habit.schema';
+import {dailySchedule} from '@/features/habits/schemas/habit-schedule.schema';
 
 const habit = {id: '1', name: 'Read', color: '#5dade2', schedule: dailySchedule};
 
