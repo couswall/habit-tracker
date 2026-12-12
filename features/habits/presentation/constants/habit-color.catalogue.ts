@@ -29,21 +29,3 @@ export const HABIT_COLOR = {
 export const HABIT_COLOR_CATALOGUE: HabitColorOption[] = Object.values(HABIT_COLOR);
 
 export const DEFAULT_HABIT_COLOR = HABIT_COLOR.SKY.value;
-
-// Shown inline in the habit form; the rest of the catalogue opens from the + button.
-const QUICK_HABIT_COLORS: HabitColorOption[] = [
-  HABIT_COLOR.SKY,
-  HABIT_COLOR.GREEN,
-  HABIT_COLOR.LAVENDER,
-  HABIT_COLOR.PEACH,
-];
-
-// Values are uppercase hex: the domain schema normalises them, so plain equality is safe.
-const findHabitColor = (value: string): HabitColorOption =>
-  HABIT_COLOR_CATALOGUE.find((color) => color.value === value) ?? {value, label: 'Custom colour'};
-
-// A colour chosen from the catalogue joins the inline row so the selection stays visible.
-export const inlineHabitColors = (value: string): HabitColorOption[] =>
-  QUICK_HABIT_COLORS.some((color) => color.value === value)
-    ? QUICK_HABIT_COLORS
-    : [...QUICK_HABIT_COLORS, findHabitColor(value)];

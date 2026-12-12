@@ -62,7 +62,7 @@ const CategorySelector = ({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search categories..."
-            className="w-full rounded-lg border border-border-light bg-surface py-2 pr-3 pl-9 text-sm text-text-primary transition-all placeholder:text-text-secondary/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="form-control-sm bg-surface pr-3 pl-9"
           />
         </div>
       </div>

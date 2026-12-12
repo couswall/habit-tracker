@@ -1,8 +1,9 @@
 'use client';
 
-import {type ReactNode, useEffect, useEffectEvent, useRef} from 'react';
+import {type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useRef} from 'react';
 
 import Button from '@/components/atoms/Button';
+import ArrowLeftIcon from '@/components/atoms/icons/ArrowLeftIcon';
 import CloseIcon from '@/components/atoms/icons/CloseIcon';
 
 const FOCUSABLE = 'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
@@ -11,6 +12,8 @@ const FOCUSABLE = 'input, button:not([disabled]), [href], [tabindex]:not([tabind
 // because showModal() moves content to the top layer, which loses the anchoring.
 // The scrim blocks outside clicks, Tab stays inside, Escape is captured so it closes
 // only the popover and not an enclosing dialog, and focus returns to the opener.
+// With onBack the popover is a step in a flow: the header shows a back button and
+// Escape steps back instead of closing.
 const Popover = ({
   title,
   closeLabel,
@@ -18,6 +21,8 @@ const Popover = ({
   className,
   children,
   onClose,
+  onBack,
+  backLabel = 'Back',
 }: {
   title: string;
   closeLabel: string;
@@ -25,6 +30,8 @@ const Popover = ({
   className: string;
   children: ReactNode;
   onClose: () => void;
+  onBack?: () => void;
+  backLabel?: string;
 }) => {
   const popoverRef = useRef<HTMLElement>(null);
 
@@ -32,7 +39,7 @@ const Popover = ({
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      onClose();
+      (onBack ?? onClose)();
       return;
     }
 
@@ -52,13 +59,24 @@ const Popover = ({
     }
   });
 
-  useEffect(() => {
+  // A layout effect captures the opener before the content's mount effects move focus.
+  useLayoutEffect(() => {
     const opener = document.activeElement;
     document.addEventListener('keydown', handleKeyDown, true);
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
+  }, []);
+
+  // An enclosing scroll area clips the popover, so scroll it into view whenever its
+  // size changes, such as when a flow moves to a taller step.
+  useEffect(() => {
+    const popover = popoverRef.current;
+    if (!popover) return;
+    const observer = new ResizeObserver(() => popover.scrollIntoView({block: 'nearest'}));
+    observer.observe(popover);
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -81,11 +99,27 @@ const Popover = ({
       >
         {showHeader && (
           <header className="mb-2 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">{title}</h2>
+            <div className="flex min-w-0 items-center gap-1">
+              {onBack && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="small-icon"
+                  shape="round"
+                  aria-label={backLabel}
+                  className="-ml-1.5"
+                  onClick={onBack}
+                >
+                  <ArrowLeftIcon className="size-4" />
+                </Button>
+              )}
+              <h2 className="text-sm font-semibold">{title}</h2>
+            </div>
             <Button
               type="button"
               variant="ghost"
-              size="small-round-icon"
+              size="small-icon"
+              shape="round"
               aria-label={closeLabel}
               className="-mr-1.5"
               onClick={onClose}

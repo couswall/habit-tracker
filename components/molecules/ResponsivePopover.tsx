@@ -18,22 +18,27 @@ const ResponsivePopover = ({
   initialFocusRef,
   children,
   onClose,
+  onBack,
+  backLabel,
 }: {
   title: string;
   closeLabel: string;
   popoverClassName: string;
   showPopoverHeader?: boolean;
   sheetClassName?: string;
-  initialFocusRef: RefObject<HTMLElement | null>;
+  initialFocusRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
   onClose: () => void;
+  onBack?: () => void;
+  backLabel?: string;
 }) => {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   // Switching variants remounts the children, so focus is restored on every switch.
-  // This runs after the Dialog's showModal() effect, so it wins over the default focus.
+  // Child components that focus themselves when they mount, such as the steps of a flow,
+  // can leave initialFocusRef out.
   useEffect(() => {
-    initialFocusRef.current?.focus();
+    initialFocusRef?.current?.focus();
   }, [isDesktop, initialFocusRef]);
 
   if (isDesktop) {
@@ -44,6 +49,8 @@ const ResponsivePopover = ({
         showHeader={showPopoverHeader}
         className={popoverClassName}
         onClose={onClose}
+        onBack={onBack}
+        backLabel={backLabel}
       >
         {children}
       </Popover>
@@ -51,7 +58,14 @@ const ResponsivePopover = ({
   }
 
   return (
-    <Dialog variant="sheet" title={title} closeLabel={closeLabel} onClose={onClose}>
+    <Dialog
+      variant="sheet"
+      title={title}
+      closeLabel={closeLabel}
+      onClose={onClose}
+      onBack={onBack}
+      backLabel={backLabel}
+    >
       <div className={sheetClassName}>{children}</div>
     </Dialog>
   );

@@ -7,10 +7,22 @@ import {type Control, useController} from 'react-hook-form';
 import Button from '@/components/atoms/Button';
 import PlusIcon from '@/components/atoms/icons/PlusIcon';
 import type {HabitWrite} from '@/features/habits/domain/habit.entity';
-import ColorSwatchGroup from '@/features/habits/presentation/components/HabitColorField/ColorSwatchGroup';
-import HabitColorPicker from '@/features/habits/presentation/components/HabitColorField/HabitColorPicker';
-import {inlineHabitColors} from '@/features/habits/presentation/constants/habit-color.catalogue';
+import ColorSwatchGroup from '@/features/habits/presentation/components/HabitForm/HabitColorField/ColorSwatchGroup';
+import HabitColorPicker from '@/features/habits/presentation/components/HabitForm/HabitColorField/HabitColorPicker/HabitColorPicker';
+import {
+  HABIT_COLOR,
+  HABIT_COLOR_CATALOGUE,
+  type HabitColorOption,
+} from '@/features/habits/presentation/constants/habit-color.catalogue';
 import type {HabitFormInput} from '@/features/habits/presentation/validation/habit-form.schema';
+
+// Shown inline; the rest of the catalogue opens from the + button.
+const QUICK_HABIT_COLORS: HabitColorOption[] = [
+  HABIT_COLOR.SKY,
+  HABIT_COLOR.GREEN,
+  HABIT_COLOR.LAVENDER,
+  HABIT_COLOR.PEACH,
+];
 
 const HabitColorField = ({
   control,
@@ -36,7 +48,8 @@ const HabitColorField = ({
         <Button
           type="button"
           variant="outline"
-          size="small-round-icon"
+          size="small-icon"
+          shape="round"
           aria-label="More colours"
           aria-haspopup="dialog"
           aria-expanded={isPickerOpen}
@@ -55,5 +68,14 @@ const HabitColorField = ({
     </fieldset>
   );
 };
+
+const findHabitColor = (value: string): HabitColorOption =>
+  HABIT_COLOR_CATALOGUE.find((color) => color.value === value) ?? {value, label: 'Custom colour'};
+
+// A colour chosen from the catalogue joins the inline row so the selection stays visible.
+const inlineHabitColors = (value: string): HabitColorOption[] =>
+  QUICK_HABIT_COLORS.some((color) => color.value === value)
+    ? QUICK_HABIT_COLORS
+    : [...QUICK_HABIT_COLORS, findHabitColor(value)];
 
 export default HabitColorField;

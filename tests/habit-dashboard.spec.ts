@@ -323,6 +323,106 @@ test('the mobile colour catalogue opens as a sheet', async ({page}) => {
   await expect(colour.getByRole('radio', {name: 'Mint'})).toBeChecked();
 });
 
+test('the desktop custom colour applies a hex code and restores it in the editor', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const habitDialog = page.getByRole('dialog', {name: 'Create habit'});
+  const colour = page.getByRole('group', {name: 'Colour', exact: true});
+  const more = colour.getByRole('button', {name: 'More colours'});
+  const custom = page.getByRole('dialog', {name: 'Custom colour'});
+
+  await more.click();
+  await page
+    .getByRole('dialog', {name: 'Choose colour'})
+    .getByRole('button', {name: 'Custom colour'})
+    .click();
+  await expect(custom.getByRole('slider', {name: 'Color'})).toBeFocused();
+  await expect(custom.getByRole('slider', {name: 'Hue'})).toBeVisible();
+  await expect(custom.getByLabel('HEX')).toHaveValue('#5DADE2');
+  // The popover sits in the editor's scroll area, so check it is not clipped by it.
+  await expect(custom.getByRole('button', {name: 'Apply colour'})).toBeInViewport({ratio: 1});
+
+  await custom.getByLabel('HEX').fill('#d4a37');
+  await expect(custom.getByLabel('HEX')).toHaveAttribute('aria-invalid', 'true');
+  await expect(custom.getByRole('button', {name: 'Apply colour'})).toBeDisabled();
+  await custom.getByLabel('HEX').fill('#d4a373');
+  await expect(custom.getByText('#D4A373', {exact: true})).toBeVisible();
+  await expect(custom.getByText('#5DADE2', {exact: true})).toBeVisible();
+  await custom.getByRole('button', {name: 'Apply colour'}).click();
+
+  await expect(custom).toHaveCount(0);
+  await expect(more).toBeFocused();
+  await expect(colour.getByRole('radio')).toHaveCount(5);
+  await expect(colour.getByRole('radio', {name: 'Custom colour'})).toBeChecked();
+  await expect(colour.getByRole('radio', {name: 'Custom colour'})).toHaveValue('#D4A373');
+
+  await page.getByLabel('Habit name').fill('Journal');
+  await habitDialog.getByRole('button', {name: 'Create habit', exact: true}).click();
+  await page.getByRole('button', {name: 'Edit Journal'}).click();
+  await expect(colour.getByRole('radio', {name: 'Custom colour'})).toBeChecked();
+  await expect(colour.getByRole('radio', {name: 'Custom colour'})).toHaveValue('#D4A373');
+});
+
+test('the custom colour draft is discarded by Escape, Cancel and close', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const colour = page.getByRole('group', {name: 'Colour', exact: true});
+  const catalogue = page.getByRole('dialog', {name: 'Choose colour'});
+  const custom = page.getByRole('dialog', {name: 'Custom colour'});
+
+  await colour.getByRole('button', {name: 'More colours'}).click();
+  await catalogue.getByRole('button', {name: 'Custom colour'}).click();
+  await page.keyboard.press('ArrowRight');
+  await expect(custom.getByLabel('HEX')).not.toHaveValue('#5DADE2');
+  await page.keyboard.press('Escape');
+  await expect(catalogue).toBeVisible();
+  await expect(catalogue.getByRole('radio', {name: 'Sky'})).toBeChecked();
+  await expect(catalogue.getByRole('radio', {name: 'Sky'})).toBeFocused();
+
+  await catalogue.getByRole('button', {name: 'Custom colour'}).click();
+  await custom.getByRole('slider', {name: 'Hue'}).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(custom.getByLabel('HEX')).not.toHaveValue('#5DADE2');
+  await custom.getByRole('button', {name: 'Cancel'}).click();
+  await expect(catalogue.getByRole('radio', {name: 'Sky'})).toBeChecked();
+
+  await catalogue.getByRole('button', {name: 'Custom colour'}).click();
+  await custom.getByLabel('HEX').fill('#123456');
+  await custom.getByRole('button', {name: 'Back to colour catalogue'}).click();
+  await catalogue.getByRole('button', {name: 'Custom colour'}).click();
+  await expect(custom.getByLabel('HEX')).toHaveValue('#5DADE2');
+  await custom.getByRole('button', {name: 'Close colour picker'}).click();
+  await expect(custom).toHaveCount(0);
+  await expect(page.getByRole('dialog', {name: 'Create habit'})).toBeVisible();
+  await expect(colour.getByRole('radio')).toHaveCount(4);
+  await expect(colour.getByRole('radio', {name: 'Sky'})).toBeChecked();
+});
+
+test('the mobile custom colour step opens in the sheet', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await openCreateForm(page);
+  const colour = page.getByRole('group', {name: 'Colour', exact: true});
+  const catalogue = page.getByRole('dialog', {name: 'Choose colour'});
+  const custom = page.getByRole('dialog', {name: 'Custom colour'});
+
+  await colour.getByRole('button', {name: 'More colours'}).click();
+  await catalogue.getByRole('button', {name: 'Custom colour'}).click();
+  await expect(custom.getByRole('slider', {name: 'Color'})).toBeFocused();
+  await custom.getByRole('button', {name: 'Back to colour catalogue'}).click();
+  await expect(catalogue.getByRole('radio')).toHaveCount(20);
+
+  await catalogue.getByRole('button', {name: 'Custom colour'}).click();
+  await custom.getByLabel('HEX').fill('1f2937');
+  const bounds = await custom.boundingBox();
+  expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeLessThanOrEqual(844);
+  await custom.getByRole('button', {name: 'Apply colour'}).click();
+  await expect(custom).toHaveCount(0);
+  await expect(page.getByRole('dialog', {name: 'Create habit'})).toBeVisible();
+  await expect(colour.getByRole('radio', {name: 'Custom colour'})).toHaveValue('#1F2937');
+});
+
 test('specific day selections are restored in the editor', async ({page}) => {
   await openCreateForm(page);
   const period = page.getByRole('group', {name: 'Goal period'});

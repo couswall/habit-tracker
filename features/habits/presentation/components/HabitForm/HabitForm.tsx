@@ -1,6 +1,6 @@
 'use client';
 
-import {type ReactNode, useId, useState} from 'react';
+import {useId, useState} from 'react';
 
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useForm} from 'react-hook-form';
@@ -11,10 +11,11 @@ import Textarea from '@/components/atoms/Textarea';
 import Dialog from '@/components/molecules/Dialog';
 import type {Habit, HabitWrite} from '@/features/habits/domain/habit.entity';
 import {dailySchedule} from '@/features/habits/domain/habit.schedule';
-import CategoryFlowDialogs from '@/features/habits/presentation/components/CategoryFlowDialogs';
-import HabitCategoryField from '@/features/habits/presentation/components/HabitCategoryField';
-import HabitColorField from '@/features/habits/presentation/components/HabitColorField/HabitColorField';
-import HabitScheduleField from '@/features/habits/presentation/components/HabitScheduleField';
+import CategoryFlowDialogs from '@/features/habits/presentation/components/HabitForm/CategoryFlowDialogs';
+import HabitCategoryField from '@/features/habits/presentation/components/HabitForm/HabitCategoryField';
+import HabitColorField from '@/features/habits/presentation/components/HabitForm/HabitColorField/HabitColorField';
+import HabitScheduleField from '@/features/habits/presentation/components/HabitForm/HabitScheduleField';
+import SectionTitle from '@/features/habits/presentation/components/HabitForm/SectionTitle';
 import {DEFAULT_HABIT_COLOR} from '@/features/habits/presentation/constants/habit-color.catalogue';
 import type {CategoryStore} from '@/features/habits/presentation/hooks/useCategories';
 import {useCategoryEditor} from '@/features/habits/presentation/hooks/useCategoryEditor';
@@ -75,7 +76,8 @@ const HabitForm = ({
             <Button
               type="button"
               variant="ghost"
-              size="pill"
+              size="medium"
+              shape="round"
               onClick={onCancel}
               disabled={isSubmitting}
             >
@@ -84,7 +86,8 @@ const HabitForm = ({
             <Button
               type="submit"
               form={formId}
-              size="pill"
+              size="medium"
+              shape="round"
               className="px-6 shadow-[0_8px_25px_var(--color-primary-glow)]"
               disabled={isSubmitting}
             >
@@ -143,12 +146,5 @@ const HabitForm = ({
     </>
   );
 };
-
-// Section headings only appear in the two-column desktop layout.
-const SectionTitle = ({children}: {children: ReactNode}) => (
-  <h2 className="hidden text-xs font-semibold tracking-[0.08em] text-text-secondary uppercase lg:block">
-    {children}
-  </h2>
-);
 
 export default HabitForm;

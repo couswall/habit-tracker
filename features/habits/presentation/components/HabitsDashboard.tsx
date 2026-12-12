@@ -4,7 +4,7 @@ import Button from '@/components/atoms/Button';
 import type {Habit, HabitWrite} from '@/features/habits/domain/habit.entity';
 import {formatHabitSchedule} from '@/features/habits/domain/habit.schedule';
 import EmptyHabitsState from '@/features/habits/presentation/components/EmptyHabitsState';
-import HabitForm from '@/features/habits/presentation/components/HabitForm';
+import HabitForm from '@/features/habits/presentation/components/HabitForm/HabitForm';
 import {useCategories} from '@/features/habits/presentation/hooks/useCategories';
 import {useHabits} from '@/features/habits/presentation/hooks/useHabits';
 

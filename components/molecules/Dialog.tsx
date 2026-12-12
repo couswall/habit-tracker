@@ -1,8 +1,9 @@
 ﻿'use client';
 
-import {type ReactNode, useEffect, useId, useRef} from 'react';
+import {type ReactNode, useId, useLayoutEffect, useRef} from 'react';
 
 import Button from '@/components/atoms/Button';
+import ArrowLeftIcon from '@/components/atoms/icons/ArrowLeftIcon';
 import CloseIcon from '@/components/atoms/icons/CloseIcon';
 
 const variants = {
@@ -54,7 +55,9 @@ const Dialog = ({
   // Escape and backdrop clicks step back when the dialog is a step in a flow.
   const dismiss = onBack ?? onClose;
 
-  useEffect(() => {
+  // A layout effect runs before the content's mount effects, so content can move focus
+  // after showModal() sets the default, and the opener is captured before that.
+  useLayoutEffect(() => {
     const element = dialog.current;
     const opener = document.activeElement;
     element?.showModal();
@@ -84,14 +87,15 @@ const Dialog = ({
             {onBack && (
               <Button
                 type="button"
-                size="round-icon"
+                size="icon"
+                shape="round"
                 variant="ghost"
                 aria-label={backLabel}
                 className="-mt-1 -ml-2 sm:hidden"
                 disabled={busy}
                 onClick={onBack}
               >
-                <span aria-hidden="true">←</span>
+                <ArrowLeftIcon className="size-5" />
               </Button>
             )}
             <div className="min-w-0">
@@ -107,7 +111,8 @@ const Dialog = ({
           </div>
           <Button
             type="button"
-            size="round-icon"
+            size="icon"
+            shape="round"
             variant="ghost"
             aria-label={closeLabel}
             className="-mt-1 -mr-2"

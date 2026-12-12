@@ -91,7 +91,8 @@ const CategoryForm = ({
           <Button
             type="button"
             variant="ghost"
-            size="pill"
+            size="medium"
+            shape="round"
             onClick={onBack}
             disabled={isSubmitting}
           >
@@ -100,7 +101,8 @@ const CategoryForm = ({
           <Button
             type="submit"
             form={formId}
-            size="pill"
+            size="medium"
+            shape="round"
             className="px-6 shadow-[0_8px_25px_var(--color-primary-glow)]"
             disabled={isSubmitting || currentName.length === 0 || isUnchanged}
           >
