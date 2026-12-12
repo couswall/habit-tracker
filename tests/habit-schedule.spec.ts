@@ -1,11 +1,11 @@
 import {expect, test} from '@playwright/test';
 
-import {getHabitPeriodProgress, isHabitScheduledOn} from '@/features/habits/domain/habit.calendar';
 import {
   dailySchedule,
   formatHabitSchedule,
   habitScheduleSchema,
-} from '@/features/habits/domain/habit.schedule';
+} from '@/features/habits/schemas/habit-schedule.schema';
+import {getHabitPeriodProgress, isHabitScheduledOn} from '@/features/habits/utils/habit-calendar';
 
 const validSchedules = [
   dailySchedule,
