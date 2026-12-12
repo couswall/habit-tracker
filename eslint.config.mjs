@@ -74,9 +74,9 @@ export default defineConfig([
           basePath: import.meta.dirname,
           zones: [
             {
-              target: ['./features/*/domain/**', './features/*/application/**'],
-              from: ['./features/*/presentation/**', './features/*/infrastructure/**'],
-              message: 'Depend on domain contracts and supply concrete adapters at composition.',
+              target: ['./components/**', './shared/**'],
+              from: ['./features/**'],
+              message: 'Shared code must not import from features.',
             },
           ],
         },
