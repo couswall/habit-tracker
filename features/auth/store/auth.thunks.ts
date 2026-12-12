@@ -1,15 +1,13 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 
-import {LoginUseCase} from '@/features/auth/application/use-cases/login.use-case';
-import type {LoginCredentials} from '@/features/auth/domain/auth.entity';
-import {authRepository} from '@/features/auth/infrastructure/repositories';
+import * as authApi from '@/features/auth/api/auth.api';
+import type {LoginCredentials} from '@/features/auth/types';
 
 export const login = createAsyncThunk<string, LoginCredentials, {rejectValue: string}>(
   'auth/login',
   async (credentials, {rejectWithValue}) => {
     try {
-      const useCase = new LoginUseCase(authRepository);
-      const token = await useCase.execute(credentials);
+      const token = await authApi.login(credentials);
       return token.accessToken;
     } catch (err) {
       if (err instanceof Error) return rejectWithValue(err.message);
@@ -22,7 +20,7 @@ export const restoreSession = createAsyncThunk<string, void, {rejectValue: strin
   'auth/restoreSession',
   async (_, {rejectWithValue}) => {
     try {
-      const token = await authRepository.refresh();
+      const token = await authApi.refresh();
       return token.accessToken;
     } catch (err) {
       if (err instanceof Error) return rejectWithValue(err.message);
@@ -34,6 +32,6 @@ export const restoreSession = createAsyncThunk<string, void, {rejectValue: strin
 export const logout = createAsyncThunk<void, void, {rejectValue: string}>(
   'auth/logout',
   async () => {
-    await authRepository.logout();
+    await authApi.logout();
   }
 );

@@ -1,4 +1,4 @@
-import LoginScreen from '@/features/auth/presentation/components/LoginScreen';
+import LoginScreen from '@/features/auth/components/LoginScreen';
 
 export default function LoginPage() {
   return <LoginScreen />;

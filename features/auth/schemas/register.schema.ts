@@ -1,6 +1,6 @@
 import {z} from 'zod';
 
-import {emailSchema} from '@/features/auth/presentation/validation/email.schema';
+import {emailSchema} from '@/features/auth/schemas/email.schema';
 
 const nameSchema = z
   .string()

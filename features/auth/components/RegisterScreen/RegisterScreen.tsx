@@ -9,14 +9,11 @@ import CheckIcon from '@/components/atoms/icons/CheckIcon';
 import Input from '@/components/atoms/Input';
 import Spinner from '@/components/atoms/Spinner';
 import PasswordInput from '@/components/molecules/PasswordInput';
-import type {RegisterData} from '@/features/auth/domain/auth.entity';
-import AuthLayout from '@/features/auth/presentation/components/AuthLayout';
-import PasswordStrength from '@/features/auth/presentation/components/RegisterScreen/PasswordStrength';
-import SocialLogin from '@/features/auth/presentation/components/SocialLogin';
-import {
-  type RegisterFormValues,
-  registerSchema,
-} from '@/features/auth/presentation/validation/register.schema';
+import AuthLayout from '@/features/auth/components/AuthLayout';
+import PasswordStrength from '@/features/auth/components/RegisterScreen/PasswordStrength';
+import SocialLogin from '@/features/auth/components/SocialLogin';
+import {type RegisterFormValues, registerSchema} from '@/features/auth/schemas/register.schema';
+import type {RegisterData} from '@/features/auth/types';
 import {ROUTES} from '@/shared/constants/routes';
 
 export default function RegisterScreen({

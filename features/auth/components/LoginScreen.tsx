@@ -10,13 +10,10 @@ import Button from '@/components/atoms/Button';
 import Input from '@/components/atoms/Input';
 import Spinner from '@/components/atoms/Spinner';
 import PasswordInput from '@/components/molecules/PasswordInput';
-import AuthLayout from '@/features/auth/presentation/components/AuthLayout';
-import SocialLogin from '@/features/auth/presentation/components/SocialLogin';
-import {login} from '@/features/auth/presentation/store/auth.thunks';
-import {
-  type LoginFormValues,
-  loginSchema,
-} from '@/features/auth/presentation/validation/login.schema';
+import AuthLayout from '@/features/auth/components/AuthLayout';
+import SocialLogin from '@/features/auth/components/SocialLogin';
+import {type LoginFormValues, loginSchema} from '@/features/auth/schemas/login.schema';
+import {login} from '@/features/auth/store/auth.thunks';
 import {ROUTES} from '@/shared/constants/routes';
 import {useAppDispatch} from '@/store/hooks';
 

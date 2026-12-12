@@ -1,6 +1,6 @@
 import {createSlice} from '@reduxjs/toolkit';
 
-import {login, logout, restoreSession} from '@/features/auth/presentation/store/auth.thunks';
+import {login, logout, restoreSession} from '@/features/auth/store/auth.thunks';
 
 interface AuthState {
   token: string | null;
