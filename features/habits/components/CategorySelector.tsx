@@ -1,10 +1,11 @@
 'use client';
 
-import {useId, useRef, useState} from 'react';
+import {useRef, useState} from 'react';
 
+import Button from '@/components/atoms/Button';
 import PlusIcon from '@/components/atoms/icons/PlusIcon';
-import SearchIcon from '@/components/atoms/icons/SearchIcon';
 import ResponsivePopover from '@/components/molecules/ResponsivePopover';
+import SearchField from '@/components/molecules/SearchField';
 import CategoryOption from '@/features/habits/components/CategoryOption';
 import type {Category} from '@/features/habits/utils/category';
 
@@ -26,7 +27,6 @@ const CategorySelector = ({
   onDelete: (category: Category) => void;
 }) => {
   const [query, setQuery] = useState('');
-  const searchId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const filteredCategories = categories.filter((category) =>
     category.name.toLowerCase().includes(query.trim().toLowerCase())
@@ -50,33 +50,21 @@ const CategorySelector = ({
       onClose={onClose}
     >
       <div className="border-b border-border-light p-3">
-        <label className="sr-only" htmlFor={searchId}>
-          Search categories
-        </label>
-        <div className="relative">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-secondary" />
-          <input
-            ref={searchRef}
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search categories..."
-            className="form-control-sm bg-surface pr-3 pl-9"
-          />
-        </div>
+        <SearchField
+          label="Search categories"
+          value={query}
+          onChange={setQuery}
+          inputRef={searchRef}
+          className="bg-surface pr-3"
+        />
       </div>
       <div className="flex items-center justify-between border-b border-border-light bg-background/40 px-4 py-2.5">
         <span className="text-xs font-medium text-text-secondary">
           {selectedIds.length} selected
         </span>
-        <button
-          type="button"
-          className="text-xs font-medium text-primary hover:text-primary/80 focus-visible:outline-2 focus-visible:outline-secondary"
-          onClick={() => onChange([])}
-        >
+        <Button type="button" variant="link" size="text" onClick={() => onChange([])}>
           Clear all
-        </button>
+        </Button>
       </div>
       <ul className="dialog-scroll max-h-56 divide-y divide-border-light/40 overflow-y-auto lg:max-h-32">
         {filteredCategories.length ? (
