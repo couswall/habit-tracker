@@ -11,6 +11,7 @@ const RadioGroup = <T extends string>({
   appearance = 'cards',
   layout = 'stacked',
   disabled = false,
+  hideLegend = false,
 }: {
   legend: string;
   name: string;
@@ -20,13 +21,14 @@ const RadioGroup = <T extends string>({
   appearance?: 'cards' | 'segmented';
   layout?: 'stacked' | 'responsive-columns';
   disabled?: boolean;
+  hideLegend?: boolean;
 }) => {
   const id = useId();
   const segmented = appearance === 'segmented';
 
   return (
     <fieldset disabled={disabled} className="min-w-0 disabled:opacity-60">
-      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <legend className={hideLegend ? 'sr-only' : 'mb-2 text-sm font-medium'}>{legend}</legend>
       <div
         className={
           segmented

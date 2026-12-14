@@ -1,5 +1,6 @@
 import {z} from 'zod';
 
+import {habitIconSchema} from '@/features/habits/schemas/habit-icon.schema';
 import {habitScheduleSchema} from '@/features/habits/schemas/habit-schedule.schema';
 
 // "#" plus six hex digits.
@@ -15,7 +16,10 @@ const habitDraftSchema = z.strictObject({
   name: z.string().trim().min(1, 'Enter a habit name.'),
   description: z.string().trim().optional(),
   color: habitColorSchema,
+  icon: habitIconSchema,
   schedule: habitScheduleSchema,
+  // A paused habit keeps its progress but leaves regular tracking.
+  isActive: z.boolean(),
 });
 
 export const habitSchema = habitDraftSchema.extend({id: z.string().min(1)});

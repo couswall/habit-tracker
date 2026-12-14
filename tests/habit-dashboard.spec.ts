@@ -519,7 +519,7 @@ for (const viewport of [
     const dailyHeight = (await dialog.boundingBox())?.height;
     await expectLayoutToFit();
     if (viewport.width >= 640 && !isTwoColumn) {
-      expect(dailyHeight).toBeLessThan(680);
+      expect(dailyHeight).toBeLessThan(700);
     }
     for (const {label, unit} of [
       {label: 'Weekly', unit: 'week'},

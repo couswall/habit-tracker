@@ -3,6 +3,7 @@ import {useState} from 'react';
 import Button from '@/components/atoms/Button';
 import EmptyHabitsState from '@/features/habits/components/EmptyHabitsState';
 import HabitForm from '@/features/habits/components/HabitForm/HabitForm';
+import HabitIconGlyph from '@/features/habits/components/HabitIconGlyph';
 import {useCategories} from '@/features/habits/hooks/useCategories';
 import {useHabits} from '@/features/habits/hooks/useHabits';
 import type {Habit, HabitWrite} from '@/features/habits/schemas/habit.schema';
@@ -41,11 +42,17 @@ const HabitsDashboard = () => {
                   <div className="min-w-0 break-words">
                     <h2 className="flex items-center gap-2 font-semibold">
                       <span
-                        aria-hidden="true"
-                        className="size-2.5 shrink-0 rounded-full"
-                        style={{backgroundColor: habit.color}}
-                      />
+                        className="grid shrink-0 place-items-center"
+                        style={{color: habit.color}}
+                      >
+                        <HabitIconGlyph icon={habit.icon} size="small" />
+                      </span>
                       {habit.name}
+                      {!habit.isActive && (
+                        <span className="rounded-full border border-border-light px-2 py-0.5 text-xs font-medium text-text-secondary">
+                          Paused
+                        </span>
+                      )}
                     </h2>
                     {habit.description && (
                       <p className="whitespace-pre-wrap text-sm text-text-secondary">
@@ -56,14 +63,15 @@ const HabitsDashboard = () => {
                       {formatHabitSchedule(habit.schedule)}
                     </p>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="small"
                     aria-label={`Edit ${habit.name}`}
-                    className="rounded-lg border border-border-light px-4 py-2 hover:border-primary focus-visible:outline-2 focus-visible:outline-secondary"
                     onClick={() => setEditor({habit})}
                   >
                     Edit
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

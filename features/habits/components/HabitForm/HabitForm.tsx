@@ -10,11 +10,14 @@ import Input from '@/components/atoms/Input';
 import Textarea from '@/components/atoms/Textarea';
 import Dialog from '@/components/molecules/Dialog';
 import CategoryFlowDialogs from '@/features/habits/components/HabitForm/CategoryFlowDialogs';
+import HabitActiveField from '@/features/habits/components/HabitForm/HabitActiveField';
 import HabitCategoryField from '@/features/habits/components/HabitForm/HabitCategoryField';
 import HabitColorField from '@/features/habits/components/HabitForm/HabitColorField/HabitColorField';
+import HabitIconField from '@/features/habits/components/HabitForm/HabitIconField/HabitIconField';
 import HabitScheduleField from '@/features/habits/components/HabitForm/HabitScheduleField';
 import SectionTitle from '@/features/habits/components/HabitForm/SectionTitle';
 import {DEFAULT_HABIT_COLOR} from '@/features/habits/constants/habit-color.catalogue';
+import {DEFAULT_HABIT_ICON} from '@/features/habits/constants/habit-icon.catalogue';
 import type {CategoryStore} from '@/features/habits/hooks/useCategories';
 import {useCategoryEditor} from '@/features/habits/hooks/useCategoryEditor';
 import type {Habit, HabitWrite} from '@/features/habits/schemas/habit.schema';
@@ -43,12 +46,7 @@ const HabitForm = ({
     formState: {errors, isSubmitting},
   } = useForm<HabitFormInput, unknown, HabitWrite>({
     resolver: zodResolver(habitFormSchema),
-    defaultValues: {
-      name: habit?.name ?? '',
-      description: habit?.description ?? '',
-      color: habit?.color ?? DEFAULT_HABIT_COLOR,
-      schedule: habit?.schedule ?? dailySchedule,
-    },
+    defaultValues: habitFormDefaults(habit),
   });
 
   const submit = async (draft: HabitWrite) => {
@@ -107,6 +105,7 @@ const HabitForm = ({
               disabled={isSubmitting}
               required
               error={errors.name?.message}
+              startAddon={<HabitIconField control={control} disabled={isSubmitting} />}
               {...register('name')}
             />
             <Textarea
@@ -119,6 +118,7 @@ const HabitForm = ({
             />
             <HabitCategoryField editor={categoryEditor} disabled={isSubmitting} />
             <HabitColorField control={control} disabled={isSubmitting} />
+            <HabitActiveField control={control} disabled={isSubmitting} />
           </div>
 
           <section
@@ -143,5 +143,28 @@ const HabitForm = ({
     </>
   );
 };
+
+const newHabitDefaults: HabitFormInput = {
+  name: '',
+  description: '',
+  color: DEFAULT_HABIT_COLOR,
+  icon: DEFAULT_HABIT_ICON,
+  schedule: dailySchedule,
+  isActive: true,
+};
+
+// The saved habit when editing, or the defaults for a new one. The id stays out because
+// the form schema is strict.
+const habitFormDefaults = (habit: Habit | undefined): HabitFormInput =>
+  habit
+    ? {
+        name: habit.name,
+        description: habit.description ?? '',
+        color: habit.color,
+        icon: habit.icon,
+        schedule: habit.schedule,
+        isActive: habit.isActive,
+      }
+    : newHabitDefaults;
 
 export default HabitForm;
