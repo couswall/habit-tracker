@@ -7,25 +7,24 @@ import RadioGroup from '@/components/molecules/RadioGroup';
 import FrequencyIcon from '@/features/habits/components/FrequencyIcon';
 import ScheduleDayPicker from '@/features/habits/components/ScheduleDayPicker';
 import SchedulePanel from '@/features/habits/components/SchedulePanel';
+import {HABIT_PERIOD_LABEL} from '@/features/habits/constants/habit-schedule.labels';
 import type {HabitWrite} from '@/features/habits/schemas/habit.schema';
 import type {HabitFormInput, ScheduleInput} from '@/features/habits/schemas/habit-form.schema';
 import {
   dailySchedule,
   DAYS_PER_WEEK,
-  formatHabitSchedule,
   HABIT_FREQUENCY,
   HABIT_PERIOD,
   type HabitSchedule,
-  habitScheduleSchema,
   MAX_DAYS_PER_MONTH,
   MIN_SCHEDULE_DAY,
 } from '@/features/habits/schemas/habit-schedule.schema';
+import {describeScheduleInput} from '@/features/habits/utils/schedule-summary';
 
-const periods = [
-  {value: HABIT_PERIOD.DAILY, label: 'Daily'},
-  {value: HABIT_PERIOD.WEEKLY, label: 'Weekly'},
-  {value: HABIT_PERIOD.MONTHLY, label: 'Monthly'},
-] satisfies {value: HabitSchedule['goalPeriod']; label: string}[];
+const periods = Object.values(HABIT_PERIOD).map((value) => ({
+  value,
+  label: HABIT_PERIOD_LABEL[value],
+}));
 
 const defaultSchedule = (period: HabitSchedule['goalPeriod']): HabitSchedule => {
   if (period === HABIT_PERIOD.WEEKLY) {
@@ -57,7 +56,6 @@ const HabitScheduleField = ({
   const formId = useId();
   const {field, fieldState} = useController({name: 'schedule', control});
   const schedule = field.value;
-  const validatedSchedule = habitScheduleSchema.safeParse(schedule);
   const unit = schedule.goalPeriod === HABIT_PERIOD.WEEKLY ? 'week' : 'month';
   const targetMax = unit === 'week' ? DAYS_PER_WEEK : MAX_DAYS_PER_MONTH;
 
@@ -104,13 +102,13 @@ const HabitScheduleField = ({
                 value: HABIT_FREQUENCY.SPECIFIC_DAYS,
                 label: `Specific days of the ${unit}`,
                 description: 'Choose exact days to repeat',
-                icon: <FrequencyIcon type="calendar" />,
+                icon: <FrequencyIcon frequency={HABIT_FREQUENCY.SPECIFIC_DAYS} />,
               },
               {
                 value: HABIT_FREQUENCY.FLEXIBLE,
                 label: `Number of days per ${unit}`,
                 description: 'Flexible target count',
-                icon: <FrequencyIcon type="repeat" />,
+                icon: <FrequencyIcon frequency={HABIT_FREQUENCY.FLEXIBLE} />,
               },
             ]}
             value={schedule.frequencyType}
@@ -127,15 +125,7 @@ const HabitScheduleField = ({
             }
           />
 
-          <SchedulePanel
-            summary={
-              validatedSchedule.success
-                ? formatHabitSchedule(validatedSchedule.data)
-                : schedule.frequencyType === HABIT_FREQUENCY.FLEXIBLE
-                  ? 'Enter a target'
-                  : 'Select days'
-            }
-          >
+          <SchedulePanel summary={describeScheduleInput(schedule).text}>
             {schedule.frequencyType === HABIT_FREQUENCY.SPECIFIC_DAYS && (
               <ScheduleDayPicker
                 firstDayRef={field.ref}
