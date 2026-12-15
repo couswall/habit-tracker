@@ -3,6 +3,7 @@
 import {useState} from 'react';
 
 import ResponsivePopover from '@/components/molecules/ResponsivePopover';
+import type {DockedPanel} from '@/components/molecules/SidePanel';
 import ColorCatalogue from '@/features/habits/components/HabitForm/HabitColorField/HabitColorPicker/ColorCatalogue';
 import CustomColorEditor from '@/features/habits/components/HabitForm/HabitColorField/HabitColorPicker/CustomColorEditor/CustomColorEditor';
 
@@ -23,10 +24,12 @@ const HabitColorPicker = ({
   value,
   onChange,
   onClose,
+  docked,
 }: {
   value: string;
   onChange: (value: string) => void;
   onClose: () => void;
+  docked?: Pick<DockedPanel, 'hidden'>;
 }) => {
   const [step, setStep] = useState<Step>(STEP.CATALOGUE);
   const isCustom = step === STEP.CUSTOM;
@@ -42,6 +45,7 @@ const HabitColorPicker = ({
       onClose={onClose}
       onBack={isCustom ? showCatalogue : undefined}
       backLabel="Back to colour catalogue"
+      docked={docked}
     >
       {isCustom ? (
         <CustomColorEditor

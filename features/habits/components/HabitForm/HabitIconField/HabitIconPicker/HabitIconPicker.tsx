@@ -5,6 +5,7 @@ import {useId, useRef, useState} from 'react';
 import Button from '@/components/atoms/Button';
 import RadioGroup from '@/components/molecules/RadioGroup';
 import ResponsivePopover from '@/components/molecules/ResponsivePopover';
+import type {DockedPanel} from '@/components/molecules/SidePanel';
 import EmojiEntry from '@/features/habits/components/HabitForm/HabitIconField/HabitIconPicker/EmojiEntry';
 import HabitIconCatalogue from '@/features/habits/components/HabitForm/HabitIconField/HabitIconPicker/HabitIconCatalogue';
 import SelectedIconPreview from '@/features/habits/components/HabitForm/HabitIconField/HabitIconPicker/SelectedIconPreview';
@@ -25,10 +26,12 @@ const HabitIconPicker = ({
   value,
   onApply,
   onClose,
+  docked,
 }: {
   value: HabitIcon;
   onApply: (icon: HabitIcon) => void;
   onClose: () => void;
+  docked?: Pick<DockedPanel, 'hidden'>;
 }) => {
   const iconTypeName = useId();
   const [draft, setDraft] = useState(value);
@@ -48,6 +51,25 @@ const HabitIconPicker = ({
       showPopoverHeader
       initialFocusRef={tileRef}
       onClose={onClose}
+      docked={docked}
+      actions={
+        <>
+          <Button type="button" variant="ghost" size="small" shape="round" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            size="small"
+            shape="round"
+            onClick={() => {
+              onApply(draft);
+              onClose();
+            }}
+          >
+            Apply icon
+          </Button>
+        </>
+      }
     >
       <SelectedIconPreview icon={draft} onReset={reset} />
       <RadioGroup
@@ -70,22 +92,6 @@ const HabitIconPicker = ({
         >
           {tab === HABIT_ICON_TYPE.EMOJI && <EmojiEntry value={draft} onChange={setDraft} />}
         </HabitIconCatalogue>
-      </div>
-      <div className="mt-3 flex items-center justify-end gap-2 border-t border-border-light pt-3">
-        <Button type="button" variant="ghost" size="small" shape="round" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          size="small"
-          shape="round"
-          onClick={() => {
-            onApply(draft);
-            onClose();
-          }}
-        >
-          Apply icon
-        </Button>
       </div>
     </ResponsivePopover>
   );

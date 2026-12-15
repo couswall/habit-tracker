@@ -43,7 +43,8 @@ const SymbolGrid = ({
             >
               {group.label}
             </p>
-            <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+            {/* Six columns in the popover, more in the wider desktop sidebar. */}
+            <div className="grid grid-cols-5 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]">
               {group.options.map((option) => (
                 <label
                   key={option.key}

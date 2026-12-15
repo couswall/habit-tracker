@@ -15,11 +15,13 @@ import HabitCategoryField from '@/features/habits/components/HabitForm/HabitCate
 import HabitColorField from '@/features/habits/components/HabitForm/HabitColorField/HabitColorField';
 import HabitIconField from '@/features/habits/components/HabitForm/HabitIconField/HabitIconField';
 import HabitScheduleField from '@/features/habits/components/HabitForm/HabitScheduleField';
+import HabitScheduleSummary from '@/features/habits/components/HabitForm/HabitScheduleSummary';
 import SectionTitle from '@/features/habits/components/HabitForm/SectionTitle';
 import {DEFAULT_HABIT_COLOR} from '@/features/habits/constants/habit-color.catalogue';
 import {DEFAULT_HABIT_ICON} from '@/features/habits/constants/habit-icon.catalogue';
 import type {CategoryStore} from '@/features/habits/hooks/useCategories';
 import {useCategoryEditor} from '@/features/habits/hooks/useCategoryEditor';
+import {HABIT_FORM_EDITOR, useHabitFormEditors} from '@/features/habits/hooks/useHabitFormEditors';
 import type {Habit, HabitWrite} from '@/features/habits/schemas/habit.schema';
 import {type HabitFormInput, habitFormSchema} from '@/features/habits/schemas/habit-form.schema';
 import {dailySchedule} from '@/features/habits/schemas/habit-schedule.schema';
@@ -38,6 +40,8 @@ const HabitForm = ({
   const formId = useId();
   const [saveError, setSaveError] = useState<string>();
   const categoryEditor = useCategoryEditor(categories);
+  const {setSidebar, isSidebarShown, slot} = useHabitFormEditors();
+  const categoriesSlot = slot(HABIT_FORM_EDITOR.CATEGORIES);
   const {
     register,
     control,
@@ -105,7 +109,13 @@ const HabitForm = ({
               disabled={isSubmitting}
               required
               error={errors.name?.message}
-              startAddon={<HabitIconField control={control} disabled={isSubmitting} />}
+              startAddon={
+                <HabitIconField
+                  control={control}
+                  disabled={isSubmitting}
+                  slot={slot(HABIT_FORM_EDITOR.ICON)}
+                />
+              }
               {...register('name')}
             />
             <Textarea
@@ -116,14 +126,33 @@ const HabitForm = ({
               disabled={isSubmitting}
               {...register('description')}
             />
-            <HabitCategoryField editor={categoryEditor} disabled={isSubmitting} />
-            <HabitColorField control={control} disabled={isSubmitting} />
+            <HabitCategoryField
+              editor={categoryEditor}
+              disabled={isSubmitting}
+              slot={categoriesSlot}
+            />
+            <HabitColorField
+              control={control}
+              disabled={isSubmitting}
+              slot={slot(HABIT_FORM_EDITOR.COLOR)}
+            />
             <HabitActiveField control={control} disabled={isSubmitting} />
+            {isSidebarShown && <HabitScheduleSummary control={control} />}
           </div>
+
+          {/* Field editors portal into this desktop sidebar, which covers the schedule
+              column's grid cell. Its panels are absolutely positioned, so they never
+              change the column's size. */}
+          <div
+            ref={setSidebar}
+            hidden={!isSidebarShown}
+            className="relative z-10 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          />
 
           <section
             aria-label="Schedule"
-            className="space-y-5 lg:row-span-2 lg:flex lg:flex-col lg:gap-3 lg:space-y-0 lg:rounded-2xl lg:border lg:border-border-light lg:bg-surface-inset lg:p-5"
+            inert={isSidebarShown}
+            className="space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-3 lg:space-y-0 lg:rounded-2xl lg:border lg:border-border-light lg:bg-surface-inset lg:p-5"
           >
             <SectionTitle>Schedule</SectionTitle>
             <HabitScheduleField
@@ -139,7 +168,7 @@ const HabitForm = ({
           )}
         </form>
       </Dialog>
-      <CategoryFlowDialogs editor={categoryEditor} />
+      <CategoryFlowDialogs editor={categoryEditor} onCloseSelector={categoriesSlot.close} />
     </>
   );
 };

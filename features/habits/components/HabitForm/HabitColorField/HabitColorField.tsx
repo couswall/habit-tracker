@@ -1,11 +1,10 @@
 'use client';
 
-import {useState} from 'react';
-
 import {type Control, useController} from 'react-hook-form';
 
 import Button from '@/components/atoms/Button';
 import PlusIcon from '@/components/atoms/icons/PlusIcon';
+import FieldEditorOutlet from '@/features/habits/components/HabitForm/FieldEditorOutlet';
 import ColorSwatchGroup from '@/features/habits/components/HabitForm/HabitColorField/ColorSwatchGroup';
 import HabitColorPicker from '@/features/habits/components/HabitForm/HabitColorField/HabitColorPicker/HabitColorPicker';
 import {
@@ -13,6 +12,7 @@ import {
   HABIT_COLOR_CATALOGUE,
   type HabitColorOption,
 } from '@/features/habits/constants/habit-color.catalogue';
+import type {FieldEditorSlot} from '@/features/habits/hooks/useHabitFormEditors';
 import type {HabitWrite} from '@/features/habits/schemas/habit.schema';
 import type {HabitFormInput} from '@/features/habits/schemas/habit-form.schema';
 
@@ -27,11 +27,12 @@ const QUICK_HABIT_COLORS: HabitColorOption[] = [
 const HabitColorField = ({
   control,
   disabled,
+  slot,
 }: {
   control: Control<HabitFormInput, unknown, HabitWrite>;
   disabled: boolean;
+  slot: FieldEditorSlot;
 }) => {
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const {field} = useController({name: 'color', control});
 
   return (
@@ -52,19 +53,23 @@ const HabitColorField = ({
           shape="round"
           aria-label="More colours"
           aria-haspopup="dialog"
-          aria-expanded={isPickerOpen}
-          onClick={() => setIsPickerOpen(true)}
+          aria-expanded={slot.isActive}
+          className={slot.isActive ? 'ring-2 ring-primary/60' : ''}
+          onClick={slot.open}
         >
           <PlusIcon className="size-4.5" />
         </Button>
       </div>
-      {isPickerOpen && (
-        <HabitColorPicker
-          value={field.value}
-          onChange={field.onChange}
-          onClose={() => setIsPickerOpen(false)}
-        />
-      )}
+      <FieldEditorOutlet slot={slot}>
+        {(docked) => (
+          <HabitColorPicker
+            value={field.value}
+            onChange={field.onChange}
+            onClose={slot.close}
+            docked={docked}
+          />
+        )}
+      </FieldEditorOutlet>
     </fieldset>
   );
 };

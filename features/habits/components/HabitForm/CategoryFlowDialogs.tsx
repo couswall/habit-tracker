@@ -5,17 +5,28 @@ import {CATEGORY_FLOW} from '@/features/habits/types';
 
 // Render this beside the habit form, not inside it: a nested form's submit event
 // would bubble through the React tree and submit the habit too.
-const CategoryFlowDialogs = ({editor}: {editor: CategoryEditor}) => {
-  const {flow, openSelector, close} = editor;
+// Each dialog steps back to the category selector, which stays open beneath it.
+const CategoryFlowDialogs = ({
+  editor,
+  onCloseSelector,
+}: {
+  editor: CategoryEditor;
+  onCloseSelector: () => void;
+}) => {
+  const {flow, closeFlow} = editor;
+  const close = () => {
+    closeFlow();
+    onCloseSelector();
+  };
 
   switch (flow?.step) {
     case CATEGORY_FLOW.CREATE:
-      return <CategoryForm onBack={openSelector} onClose={close} onSave={editor.create} />;
+      return <CategoryForm onBack={closeFlow} onClose={close} onSave={editor.create} />;
     case CATEGORY_FLOW.EDIT:
       return (
         <CategoryForm
           category={flow.category}
-          onBack={openSelector}
+          onBack={closeFlow}
           onClose={close}
           onSave={(name) => editor.rename(flow.category, name)}
         />
@@ -24,7 +35,7 @@ const CategoryFlowDialogs = ({editor}: {editor: CategoryEditor}) => {
       return (
         <DeleteCategoryDialog
           category={flow.category}
-          onBack={openSelector}
+          onBack={closeFlow}
           onClose={close}
           onDelete={() => editor.remove(flow.category)}
         />

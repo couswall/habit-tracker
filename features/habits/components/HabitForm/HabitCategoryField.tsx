@@ -4,15 +4,26 @@ import {useId} from 'react';
 
 import ChevronDownIcon from '@/components/atoms/icons/ChevronDownIcon';
 import CategorySelector from '@/features/habits/components/CategorySelector';
+import FieldEditorOutlet from '@/features/habits/components/HabitForm/FieldEditorOutlet';
 import type {CategoryEditor} from '@/features/habits/hooks/useCategoryEditor';
-import {CATEGORY_FLOW} from '@/features/habits/types';
+import type {FieldEditorSlot} from '@/features/habits/hooks/useHabitFormEditors';
 
 const MAX_VISIBLE_CATEGORY_CHIPS = 2;
 
-const HabitCategoryField = ({editor, disabled}: {editor: CategoryEditor; disabled: boolean}) => {
+const HabitCategoryField = ({
+  editor,
+  disabled,
+  slot,
+}: {
+  editor: CategoryEditor;
+  disabled: boolean;
+  slot: FieldEditorSlot;
+}) => {
   const triggerId = useId();
   const {categories, selectedIds} = editor;
-  const isOpen = editor.flow?.step === CATEGORY_FLOW.SELECTOR;
+  const isOpen = slot.isActive;
+  // The category dialogs replace the selector popover or sheet, but open over a docked one.
+  const isReplacedByDialog = editor.flow !== undefined && !slot.container;
   const selectedNames = categories.filter(({id}) => selectedIds.includes(id)).map(({name}) => name);
   const visibleNames = selectedNames.slice(0, MAX_VISIBLE_CATEGORY_CHIPS);
   const hiddenCount = selectedNames.length - visibleNames.length;
@@ -30,7 +41,7 @@ const HabitCategoryField = ({editor, disabled}: {editor: CategoryEditor; disable
         className={`form-control flex min-h-11 items-center justify-between gap-3 text-left text-sm ${
           isOpen ? 'border-primary ring-2 ring-primary/20' : ''
         }`}
-        onClick={editor.openSelector}
+        onClick={slot.open}
         disabled={disabled}
       >
         {visibleNames.length ? (
@@ -58,16 +69,21 @@ const HabitCategoryField = ({editor, disabled}: {editor: CategoryEditor; disable
           }`}
         />
       </button>
-      {isOpen && (
-        <CategorySelector
-          categories={categories}
-          selectedIds={selectedIds}
-          onChange={editor.setSelectedIds}
-          onClose={editor.close}
-          onCreate={editor.startCreate}
-          onEdit={editor.startEdit}
-          onDelete={editor.startDelete}
-        />
+      {!isReplacedByDialog && (
+        <FieldEditorOutlet slot={slot}>
+          {(docked) => (
+            <CategorySelector
+              categories={categories}
+              selectedIds={selectedIds}
+              onChange={editor.setSelectedIds}
+              onClose={slot.close}
+              onCreate={editor.startCreate}
+              onEdit={editor.startEdit}
+              onDelete={editor.startDelete}
+              docked={docked}
+            />
+          )}
+        </FieldEditorOutlet>
       )}
     </div>
   );

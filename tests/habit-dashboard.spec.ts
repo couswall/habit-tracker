@@ -100,34 +100,82 @@ test('selects created categories and deletes categories after confirmation', asy
   await expect(trigger).toContainText('Select categories');
 });
 
-test('the desktop category popover keeps keyboard focus and closes alone on Escape', async ({
-  page,
-}) => {
+test('the desktop category sidebar takes focus and closes alone on Escape', async ({page}) => {
   await page.setViewportSize({width: 1280, height: 900});
   await openCreateForm(page);
   const habitDialog = page.getByRole('dialog', {name: 'Create habit'});
   const trigger = page.getByRole('button', {name: 'Categories'});
   await trigger.click();
   const selector = page.getByRole('dialog', {name: 'Choose categories'});
-  const search = selector.getByRole('searchbox', {name: 'Search categories'});
-  const createCategory = selector.getByRole('button', {name: 'Create category'});
-  await expect(search).toBeFocused();
-
-  await search.press('Shift+Tab');
-  await expect(createCategory).toBeFocused();
-  await createCategory.press('Tab');
-  await expect(search).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(selector.getByRole('searchbox', {name: 'Search categories'})).toBeFocused();
 
   await selector.getByRole('button', {name: 'Health', exact: true}).click();
+  await expect(trigger).toContainText('Health');
+  await expect(selector.getByText('1 selected')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(selector).toHaveCount(0);
   await expect(habitDialog).toBeVisible();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await selector.getByRole('button', {name: 'Close category selector'}).click();
+  await expect(selector).toHaveCount(0);
   await expect(trigger).toContainText('Health');
 
   await habitDialog.getByRole('button', {name: 'Cancel'}).click();
   await page.getByRole('button', {name: 'Create your first habit'}).click();
   await expect(page.getByRole('button', {name: 'Categories'})).toContainText('Select categories');
+});
+
+test('the desktop sidebar switches editors over the schedule column and keeps drafts', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const habitDialog = page.getByRole('dialog', {name: 'Create habit'});
+  const schedule = habitDialog.locator('section[aria-label="Schedule"]');
+  const iconTrigger = page.getByRole('button', {name: /^Change icon/});
+  const iconPicker = page.getByRole('dialog', {name: 'Choose icon'});
+  const categories = page.getByRole('dialog', {name: 'Choose categories'});
+  const colourPicker = page.getByRole('dialog', {name: 'Choose colour'});
+  const dialogHeight = (await habitDialog.boundingBox())?.height;
+  const scheduleBounds = await schedule.boundingBox();
+
+  await iconTrigger.click();
+  await expect(iconPicker).toBeVisible();
+  expect(await iconPicker.boundingBox()).toEqual(scheduleBounds);
+  await expect(schedule).toHaveAttribute('inert');
+  await iconPicker.getByRole('radio', {name: 'Dumbbell'}).locator('..').click();
+
+  await page.getByRole('button', {name: 'Categories'}).click();
+  await expect(iconPicker).toBeHidden();
+  await expect(iconTrigger).toHaveAttribute('aria-expanded', 'false');
+  await categories.getByRole('button', {name: 'Fitness', exact: true}).click();
+  await expect(page.getByRole('button', {name: 'Categories'})).toContainText('Fitness');
+
+  await page.getByRole('button', {name: 'More colours'}).click();
+  await expect(categories).toBeHidden();
+  await colourPicker.getByRole('radio', {name: 'Coral'}).locator('..').click();
+  await expect(
+    page.getByRole('group', {name: 'Colour', exact: true}).getByRole('radio', {name: 'Coral'})
+  ).toBeChecked();
+  expect((await habitDialog.boundingBox())?.height).toBe(dialogHeight);
+
+  await iconTrigger.click();
+  await expect(iconPicker.getByRole('radio', {name: 'Dumbbell'})).toBeChecked();
+  await expect(iconTrigger).toHaveAccessibleName('Change icon, Star');
+  await iconPicker.getByRole('button', {name: 'Apply icon'}).click();
+  await expect(iconTrigger).toHaveAccessibleName('Change icon, Dumbbell');
+  await expect(iconPicker).toHaveCount(0);
+
+  await page.getByRole('button', {name: 'More colours'}).click();
+  await colourPicker.getByRole('button', {name: 'Close colour picker'}).click();
+  await expect(colourPicker).toHaveCount(0);
+  await expect(schedule).not.toHaveAttribute('inert');
+  await expect(schedule).toBeVisible();
+  expect((await habitDialog.boundingBox())?.height).toBe(dialogHeight);
 });
 
 test('mobile category sheets go back to the category selector', async ({page}) => {
@@ -457,6 +505,31 @@ test('specific day selections are restored in the editor', async ({page}) => {
     'true'
   );
   await expect(page.getByRole('status')).toHaveText('On the 15th of every month');
+});
+
+test('the desktop schedule summary shows only while an editor covers the schedule', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 1280, height: 900});
+  await openCreateForm(page);
+  const dialog = page.getByRole('dialog', {name: 'Create habit'});
+  const summary = dialog.getByRole('region', {name: 'Schedule summary'});
+  const picker = page.getByRole('dialog', {name: 'Choose colour'});
+
+  await dialog.getByRole('group', {name: 'Goal period'}).getByText('Weekly', {exact: true}).click();
+  await dialog.getByRole('button', {name: 'Tuesday'}).click();
+  await expect(dialog.getByRole('status')).toHaveText('Every Tuesday');
+  await expect(summary).toHaveCount(0);
+
+  await dialog.getByRole('button', {name: 'More colours'}).click();
+  await expect(picker).toBeVisible();
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText('Every Tuesday');
+  await expect(summary.getByRole('button')).toHaveCount(0);
+  expect((await summary.boundingBox())?.height).toBeLessThanOrEqual(44);
+
+  await picker.getByRole('button', {name: 'Close colour picker'}).click();
+  await expect(summary).toHaveCount(0);
 });
 
 test('monthly picker scrolls on mobile while the actions remain available', async ({page}) => {
