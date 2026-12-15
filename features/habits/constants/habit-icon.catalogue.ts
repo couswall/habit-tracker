@@ -5,7 +5,7 @@ export const HABIT_ICON_TYPE = {
   EMOJI: 'emoji',
 } as const;
 
-// The names are stored with the habit and map to Lucide icons in habit-icon.glyphs.
+// Names are saved with each habit, so renaming or removing one breaks existing habits.
 export const HABIT_ICON_CATEGORIES = [
   {
     id: 'health',
@@ -162,8 +162,6 @@ export const HABIT_ICON_CATEGORIES = [
     ],
   },
 ] as const;
-
-export type HabitIconName = (typeof HABIT_ICON_CATEGORIES)[number]['icons'][number]['name'];
 
 export const HABIT_ICON_NAMES = HABIT_ICON_CATEGORIES.flatMap(({icons}) =>
   icons.map(({name}) => name)

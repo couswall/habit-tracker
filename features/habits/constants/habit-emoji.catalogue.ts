@@ -1,9 +1,5 @@
-export interface HabitEmojiOption {
-  value: string;
-  label: string;
-}
+import type {IHabitEmojiOption} from '@/features/habits/types';
 
-// A curated set for habits. Any other emoji can be typed or pasted in the picker.
 export const HABIT_EMOJI_CATEGORIES = [
   {
     id: 'smileys',
@@ -166,4 +162,4 @@ export const HABIT_EMOJI_CATEGORIES = [
       {value: '🏴‍☠️', label: 'Pirate flag'},
     ],
   },
-] as const satisfies readonly {id: string; label: string; emojis: readonly HabitEmojiOption[]}[];
+] as const satisfies readonly {id: string; label: string; emojis: readonly IHabitEmojiOption[]}[];

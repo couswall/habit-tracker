@@ -1,13 +1,12 @@
 import {type Control, useWatch} from 'react-hook-form';
 
-import FrequencyIcon from '@/features/habits/components/FrequencyIcon';
+import FrequencyIcon from '@/features/habits/components/HabitForm/FrequencyIcon';
 import {HABIT_PERIOD_LABEL} from '@/features/habits/constants/habit-schedule.labels';
 import type {HabitWrite} from '@/features/habits/schemas/habit.schema';
 import type {HabitFormInput} from '@/features/habits/schemas/habit-form.schema';
 import {describeScheduleInput} from '@/features/habits/utils/schedule-summary';
 
-// A one-row reminder of the schedule while a field editor covers the schedule panel. It
-// must stay one row: the details column has no spare height in the two-column layout.
+// Must stay one row: the details column has no spare height in the two-column layout.
 const HabitScheduleSummary = ({
   control,
 }: {

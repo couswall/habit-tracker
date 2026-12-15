@@ -178,6 +178,88 @@ test('the desktop sidebar switches editors over the schedule column and keeps dr
   expect((await habitDialog.boundingBox())?.height).toBe(dialogHeight);
 });
 
+test('the tablet category popover keeps keyboard focus, steps back and closes alone', async ({
+  page,
+}) => {
+  await page.setViewportSize({width: 768, height: 900});
+  await openCreateForm(page);
+  const habitDialog = page.getByRole('dialog', {name: 'Create habit'});
+  const trigger = page.getByRole('button', {name: 'Categories'});
+  const selector = page.getByRole('dialog', {name: 'Choose categories'});
+  const search = selector.getByRole('searchbox', {name: 'Search categories'});
+  const createCategory = selector.getByRole('button', {name: 'Create category'});
+
+  await trigger.click();
+  await expect(selector).toHaveAttribute('aria-modal', 'true');
+  await expect(search).toBeFocused();
+  await search.press('Shift+Tab');
+  await expect(createCategory).toBeFocused();
+  await createCategory.press('Tab');
+  await expect(search).toBeFocused();
+
+  await createCategory.click();
+  const categoryForm = page.getByRole('dialog', {name: 'Create Category'});
+  await expect(categoryForm).toBeVisible();
+  await expect(selector).toHaveCount(0);
+  await categoryForm.getByRole('button', {name: 'Cancel'}).click();
+  await expect(categoryForm).toHaveCount(0);
+  await expect(search).toBeFocused();
+
+  await selector.getByRole('button', {name: 'Health', exact: true}).click();
+  await page.keyboard.press('Escape');
+  await expect(selector).toHaveCount(0);
+  await expect(habitDialog).toBeVisible();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toContainText('Health');
+});
+
+test('unapplied editor drafts survive layout changes and are discarded on close', async ({
+  page,
+}) => {
+  const desktop = {width: 1280, height: 900};
+  const tablet = {width: 768, height: 900};
+  const mobile = {width: 390, height: 844};
+  await page.setViewportSize(desktop);
+  await openCreateForm(page);
+
+  const iconTrigger = page.getByRole('button', {name: /^Change icon/});
+  const iconPicker = page.getByRole('dialog', {name: 'Choose icon'});
+  const dumbbell = iconPicker.getByRole('radio', {name: 'Dumbbell'});
+  await iconTrigger.click();
+  await dumbbell.locator('..').click();
+  for (const viewport of [tablet, mobile, desktop]) {
+    await page.setViewportSize(viewport);
+    await expect(dumbbell).toBeChecked();
+  }
+  await iconPicker.getByRole('button', {name: 'Cancel'}).click();
+  await expect(iconTrigger).toHaveAccessibleName('Change icon, Star');
+  await iconTrigger.click();
+  await expect(iconPicker.getByRole('radio', {name: 'Star', exact: true})).toBeChecked();
+  await iconPicker.getByRole('button', {name: 'Cancel'}).click();
+
+  const custom = page.getByRole('dialog', {name: 'Custom colour'});
+  const catalogue = page.getByRole('dialog', {name: 'Choose colour'});
+  await page.getByRole('button', {name: 'More colours'}).click();
+  await catalogue.getByRole('button', {name: 'Custom colour'}).click();
+  await custom.getByLabel('HEX').fill('#d4a373');
+  for (const viewport of [tablet, mobile, desktop]) {
+    await page.setViewportSize(viewport);
+    await expect(custom.getByLabel('HEX')).toHaveValue('#d4a373');
+  }
+  await custom.getByRole('button', {name: 'Close colour picker'}).click();
+  await page.getByRole('button', {name: 'More colours'}).click();
+  await expect(catalogue).toBeVisible();
+  await catalogue.getByRole('button', {name: 'Close colour picker'}).click();
+
+  const search = page.getByRole('searchbox', {name: 'Search categories'});
+  await page.getByRole('button', {name: 'Categories'}).click();
+  await search.fill('Fit');
+  for (const viewport of [tablet, mobile, desktop]) {
+    await page.setViewportSize(viewport);
+    await expect(search).toHaveValue('Fit');
+  }
+});
+
 test('mobile category sheets go back to the category selector', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await openCreateForm(page);
@@ -389,7 +471,6 @@ test('the desktop custom colour applies a hex code and restores it in the editor
   await expect(custom.getByRole('slider', {name: 'Color'})).toBeFocused();
   await expect(custom.getByRole('slider', {name: 'Hue'})).toBeVisible();
   await expect(custom.getByLabel('HEX')).toHaveValue('#5DADE2');
-  // The popover sits in the editor's scroll area, so check it is not clipped by it.
   await expect(custom.getByRole('button', {name: 'Apply colour'})).toBeInViewport({ratio: 1});
 
   await custom.getByLabel('HEX').fill('#d4a37');

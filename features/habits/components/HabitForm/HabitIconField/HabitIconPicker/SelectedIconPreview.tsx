@@ -1,7 +1,7 @@
 import Button from '@/components/atoms/Button';
 import HabitIconGlyph from '@/features/habits/components/HabitIconGlyph';
 import type {HabitIcon} from '@/features/habits/schemas/habit-icon.schema';
-import {habitIconLabel} from '@/features/habits/utils/habit-icon';
+import {habitIconLabel} from '@/features/habits/utils/habit-icon-lookup';
 
 const SelectedIconPreview = ({icon, onReset}: {icon: HabitIcon; onReset: () => void}) => (
   <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-border-light bg-white/[0.03] px-3 py-2.5">

@@ -1,13 +1,4 @@
-export interface Category {
-  id: string;
-  name: string;
-}
-
-export const CATEGORY_ERROR = {
-  DUPLICATE_NAME: 'duplicate-name',
-} as const;
-
-export type CategoryErrorCode = (typeof CATEGORY_ERROR)[keyof typeof CATEGORY_ERROR];
+import type {CategoryErrorCode, ICategory} from '@/features/habits/types';
 
 export class CategoryError extends Error {
   constructor(readonly code: CategoryErrorCode) {
@@ -19,7 +10,7 @@ export class CategoryError extends Error {
 const normalizeCategoryName = (name: string) => name.trim().toLowerCase();
 
 export const isDuplicateCategoryName = (
-  categories: Category[],
+  categories: ICategory[],
   name: string,
   excludeId?: string
 ) => {

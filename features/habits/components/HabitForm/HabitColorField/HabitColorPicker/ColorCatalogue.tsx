@@ -8,14 +8,8 @@ import {
   DEFAULT_HABIT_COLOR,
   HABIT_COLOR_CATALOGUE,
 } from '@/features/habits/constants/habit-color.catalogue';
+import {COLOR_WHEEL_STYLE} from '@/features/habits/constants/habit-color.styles';
 
-// A colour wheel that marks the entry to the custom colour step.
-const colorWheelStyle = {
-  background: 'conic-gradient(#F87171, #E5A05B, #E4D477, #81C995, #5DADE2, #BE93D4, #F87171)',
-};
-
-// The catalogue step of the colour picker. It focuses the checked colour whenever it
-// mounts: when the picker opens, when the custom step goes back, and on a layout switch.
 const ColorCatalogue = ({
   value,
   onChange,
@@ -45,7 +39,6 @@ const ColorCatalogue = ({
           />
         </div>
       </fieldset>
-      {/* A card above a centred Reset on phones, a two-row menu in the popover. */}
       <div className="mt-4 flex flex-col items-center gap-3 border-border-light sm:mt-3 sm:items-stretch sm:gap-1 sm:border-t sm:pt-2.5">
         <button
           type="button"
@@ -56,7 +49,7 @@ const ColorCatalogue = ({
             <span
               aria-hidden="true"
               className="size-6 shrink-0 rounded-full sm:size-4"
-              style={colorWheelStyle}
+              style={COLOR_WHEEL_STYLE}
             />
             Custom colour
           </span>

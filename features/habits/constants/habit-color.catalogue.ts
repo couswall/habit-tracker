@@ -1,7 +1,4 @@
-export interface HabitColorOption {
-  value: string;
-  label: string;
-}
+import type {IHabitColorOption} from '@/features/habits/types';
 
 export const HABIT_COLOR = {
   CORAL: {value: '#F87171', label: 'Coral'},
@@ -24,8 +21,15 @@ export const HABIT_COLOR = {
   LAVENDER: {value: '#BE93D4', label: 'Lavender'},
   SLATE: {value: '#94A3B8', label: 'Slate'},
   TAUPE: {value: '#B5A394', label: 'Taupe'},
-} as const satisfies Record<string, HabitColorOption>;
+} as const satisfies Record<string, IHabitColorOption>;
 
-export const HABIT_COLOR_CATALOGUE: HabitColorOption[] = Object.values(HABIT_COLOR);
+export const HABIT_COLOR_CATALOGUE: IHabitColorOption[] = Object.values(HABIT_COLOR);
 
 export const DEFAULT_HABIT_COLOR = HABIT_COLOR.SKY.value;
+
+export const QUICK_HABIT_COLORS: IHabitColorOption[] = [
+  HABIT_COLOR.SKY,
+  HABIT_COLOR.GREEN,
+  HABIT_COLOR.LAVENDER,
+  HABIT_COLOR.PEACH,
+];

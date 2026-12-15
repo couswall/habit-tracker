@@ -2,7 +2,7 @@ import Button from '@/components/atoms/Button';
 import CheckIcon from '@/components/atoms/icons/CheckIcon';
 import PencilIcon from '@/components/atoms/icons/PencilIcon';
 import TrashIcon from '@/components/atoms/icons/TrashIcon';
-import type {Category} from '@/features/habits/utils/category';
+import type {ICategory} from '@/features/habits/types';
 
 const CategoryOption = ({
   category,
@@ -11,7 +11,7 @@ const CategoryOption = ({
   onEdit,
   onDelete,
 }: {
-  category: Category;
+  category: ICategory;
   isSelected: boolean;
   onToggle: () => void;
   onEdit: () => void;

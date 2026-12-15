@@ -4,45 +4,22 @@ import {type Control, useController, type UseFormClearErrors} from 'react-hook-f
 
 import NumberStepper from '@/components/molecules/NumberStepper';
 import RadioGroup from '@/components/molecules/RadioGroup';
-import FrequencyIcon from '@/features/habits/components/FrequencyIcon';
+import FrequencyIcon from '@/features/habits/components/HabitForm/FrequencyIcon';
 import ScheduleDayPicker from '@/features/habits/components/ScheduleDayPicker';
 import SchedulePanel from '@/features/habits/components/SchedulePanel';
-import {HABIT_PERIOD_LABEL} from '@/features/habits/constants/habit-schedule.labels';
+import {HABIT_PERIOD_OPTIONS} from '@/features/habits/constants/habit-schedule.options';
 import type {HabitWrite} from '@/features/habits/schemas/habit.schema';
-import type {HabitFormInput, ScheduleInput} from '@/features/habits/schemas/habit-form.schema';
+import type {HabitFormInput} from '@/features/habits/schemas/habit-form.schema';
 import {
-  dailySchedule,
   DAYS_PER_WEEK,
   HABIT_FREQUENCY,
   HABIT_PERIOD,
-  type HabitSchedule,
   MAX_DAYS_PER_MONTH,
   MIN_SCHEDULE_DAY,
 } from '@/features/habits/schemas/habit-schedule.schema';
+import type {ScheduleInput} from '@/features/habits/types';
+import {defaultSchedule} from '@/features/habits/utils/habit-schedule';
 import {describeScheduleInput} from '@/features/habits/utils/schedule-summary';
-
-const periods = Object.values(HABIT_PERIOD).map((value) => ({
-  value,
-  label: HABIT_PERIOD_LABEL[value],
-}));
-
-const defaultSchedule = (period: HabitSchedule['goalPeriod']): HabitSchedule => {
-  if (period === HABIT_PERIOD.WEEKLY) {
-    return {
-      goalPeriod: HABIT_PERIOD.WEEKLY,
-      frequencyType: HABIT_FREQUENCY.SPECIFIC_DAYS,
-      daysOfWeek: [],
-    };
-  }
-  if (period === HABIT_PERIOD.MONTHLY) {
-    return {
-      goalPeriod: HABIT_PERIOD.MONTHLY,
-      frequencyType: HABIT_FREQUENCY.SPECIFIC_DAYS,
-      daysOfMonth: [],
-    };
-  }
-  return dailySchedule;
-};
 
 const HabitScheduleField = ({
   control,
@@ -76,7 +53,7 @@ const HabitScheduleField = ({
           name={`${formId}-period`}
           appearance="segmented"
           disabled={disabled}
-          options={periods}
+          options={HABIT_PERIOD_OPTIONS}
           value={schedule.goalPeriod}
           onChange={(period) => changeSchedule(defaultSchedule(period))}
         />

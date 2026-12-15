@@ -4,16 +4,13 @@ import {type Control, useController} from 'react-hook-form';
 
 import Button from '@/components/atoms/Button';
 import PencilIcon from '@/components/atoms/icons/PencilIcon';
-import FieldEditorOutlet from '@/features/habits/components/HabitForm/FieldEditorOutlet';
 import HabitIconPicker from '@/features/habits/components/HabitForm/HabitIconField/HabitIconPicker/HabitIconPicker';
 import HabitIconGlyph from '@/features/habits/components/HabitIconGlyph';
-import type {FieldEditorSlot} from '@/features/habits/hooks/useHabitFormEditors';
 import type {HabitWrite} from '@/features/habits/schemas/habit.schema';
 import type {HabitFormInput} from '@/features/habits/schemas/habit-form.schema';
-import {habitIconLabel} from '@/features/habits/utils/habit-icon';
+import type {IFieldEditorSlot} from '@/features/habits/types';
+import {habitIconLabel} from '@/features/habits/utils/habit-icon-lookup';
 
-// The icon button beside the habit name. The picker anchors below it, or opens in the
-// form's sidebar when there is one.
 const HabitIconField = ({
   control,
   disabled,
@@ -21,7 +18,7 @@ const HabitIconField = ({
 }: {
   control: Control<HabitFormInput, unknown, HabitWrite>;
   disabled: boolean;
-  slot: FieldEditorSlot;
+  slot: IFieldEditorSlot;
 }) => {
   const {
     field: {ref, value, onChange},
@@ -49,11 +46,7 @@ const HabitIconField = ({
           <PencilIcon className="size-3" />
         </span>
       </Button>
-      <FieldEditorOutlet slot={slot}>
-        {(docked) => (
-          <HabitIconPicker value={value} onApply={onChange} onClose={slot.close} docked={docked} />
-        )}
-      </FieldEditorOutlet>
+      {slot.isOpen && <HabitIconPicker value={value} onApply={onChange} slot={slot} />}
     </div>
   );
 };

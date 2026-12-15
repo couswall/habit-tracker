@@ -5,15 +5,8 @@ import {type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRe
 import Button from '@/components/atoms/Button';
 import ArrowLeftIcon from '@/components/atoms/icons/ArrowLeftIcon';
 import CloseIcon from '@/components/atoms/icons/CloseIcon';
+import type {IDockedPanel} from '@/shared/types/side-panel';
 
-export interface DockedPanel {
-  hidden: boolean;
-  meta?: ReactNode;
-}
-
-// A non-modal editing panel that fills its nearest positioned ancestor. It stays mounted
-// while hidden, so a draft survives while another panel is shown. Escape closes it, or
-// steps back, without reaching an enclosing dialog, and closing returns focus to the opener.
 const SidePanel = ({
   title,
   closeLabel,
@@ -25,7 +18,7 @@ const SidePanel = ({
   onClose,
   onBack,
   backLabel = 'Back',
-}: DockedPanel & {
+}: IDockedPanel & {
   title: string;
   closeLabel: string;
   actions?: ReactNode;
@@ -38,8 +31,8 @@ const SidePanel = ({
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
 
-  // Captures the opener each time the panel is shown. Focus goes back only when it is
-  // still inside the panel, not when another field's trigger took it.
+  // A layout effect captures the opener before the content's mount effects move focus.
+  // On cleanup, focus may already belong to another field's trigger, so leave it there.
   useLayoutEffect(() => {
     if (hidden) return;
     const opener = document.activeElement;
@@ -50,7 +43,6 @@ const SidePanel = ({
     };
   }, [hidden]);
 
-  // Content that focuses itself when it mounts runs first and wins.
   useEffect(() => {
     const panel = panelRef.current;
     if (hidden || !panel || panel.contains(document.activeElement)) return;

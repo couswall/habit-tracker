@@ -1,16 +1,10 @@
 import {type Ref, useId} from 'react';
 
 import CheckIcon from '@/components/atoms/icons/CheckIcon';
-import type {HabitColorOption} from '@/features/habits/constants/habit-color.catalogue';
+import {COLOR_SWATCH_SIZE} from '@/features/habits/constants/habit-color.styles';
+import type {IHabitColorOption} from '@/features/habits/types';
+import {isDarkColor} from '@/features/habits/utils/habit-color';
 
-// The hit area can be larger than the visible swatch.
-const sizes = {
-  inline: {hitArea: 'size-8', swatch: 'size-8'},
-  catalogue: {hitArea: 'size-11 sm:size-10', swatch: 'size-8 sm:size-7'},
-};
-
-// Colour radios sharing one name. The caller supplies the surrounding fieldset and layout.
-// inputRef goes to the radio that takes focus: the checked one, or the first.
 const ColorSwatchGroup = ({
   colors,
   value,
@@ -18,14 +12,14 @@ const ColorSwatchGroup = ({
   size,
   inputRef,
 }: {
-  colors: HabitColorOption[];
+  colors: IHabitColorOption[];
   value: string;
   onChange: (value: string) => void;
-  size: keyof typeof sizes;
+  size: keyof typeof COLOR_SWATCH_SIZE;
   inputRef?: Ref<HTMLInputElement>;
 }) => {
   const name = useId();
-  const {hitArea, swatch} = sizes[size];
+  const {hitArea, swatch} = COLOR_SWATCH_SIZE[size];
   const refIndex = Math.max(
     0,
     colors.findIndex((color) => color.value === value)
@@ -62,18 +56,5 @@ const ColorSwatchGroup = ({
     );
   });
 };
-
-// WCAG relative luminance. Below this a light checkmark contrasts better than the dark
-// background colour, and the swatch needs an edge to stand out from the dark page.
-const DARK_LUMINANCE_THRESHOLD = 0.2;
-
-const linearChannel = (hex: string, start: number) => {
-  const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
-  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-};
-
-const isDarkColor = (hex: string) =>
-  0.2126 * linearChannel(hex, 1) + 0.7152 * linearChannel(hex, 3) + 0.0722 * linearChannel(hex, 5) <
-  DARK_LUMINANCE_THRESHOLD;
 
 export default ColorSwatchGroup;

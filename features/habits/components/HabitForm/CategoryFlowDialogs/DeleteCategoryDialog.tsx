@@ -6,7 +6,7 @@ import Button from '@/components/atoms/Button';
 import TrashIcon from '@/components/atoms/icons/TrashIcon';
 import Spinner from '@/components/atoms/Spinner';
 import Dialog from '@/components/molecules/Dialog';
-import type {Category} from '@/features/habits/utils/category';
+import type {ICategory} from '@/features/habits/types';
 
 const DeleteCategoryDialog = ({
   category,
@@ -14,7 +14,7 @@ const DeleteCategoryDialog = ({
   onClose,
   onDelete,
 }: {
-  category: Category;
+  category: ICategory;
   onBack: () => void;
   onClose: () => void;
   onDelete: () => Promise<void>;

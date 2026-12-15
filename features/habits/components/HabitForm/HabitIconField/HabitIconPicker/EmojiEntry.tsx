@@ -5,9 +5,6 @@ import {useId, useState} from 'react';
 import {HABIT_ICON_TYPE} from '@/features/habits/constants/habit-icon.catalogue';
 import {habitEmojiSchema, type HabitIcon} from '@/features/habits/schemas/habit-icon.schema';
 
-// A field for any emoji outside the catalogue. Typed text that is not a single emoji
-// stays here with an error and leaves the selection unchanged, until a new selection
-// replaces it.
 const EmojiEntry = ({value, onChange}: {value: HabitIcon; onChange: (icon: HabitIcon) => void}) => {
   const id = useId();
   const hintId = `${id}-hint`;

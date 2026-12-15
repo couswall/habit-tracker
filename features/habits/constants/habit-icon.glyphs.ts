@@ -90,10 +90,8 @@ import {
   Zap,
 } from 'lucide-react';
 
-import type {HabitIconName} from '@/features/habits/constants/habit-icon.catalogue';
+import type {HabitIconName} from '@/features/habits/types';
 
-// The Lucide component for each stored icon identifier. Some identifiers are older Lucide
-// names whose components were renamed, such as home (House) and check-circle (CircleCheckBig).
 export const HABIT_ICON_GLYPHS: Record<HabitIconName, LucideIcon> = {
   heart: Heart,
   'heart-pulse': HeartPulse,

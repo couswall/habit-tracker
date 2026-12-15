@@ -1,20 +1,20 @@
 import type {ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 
-import type {DockedPanel} from '@/components/molecules/SidePanel';
-import type {FieldEditorSlot} from '@/features/habits/hooks/useHabitFormEditors';
+import type {IFieldEditorSlot} from '@/features/habits/types';
+import type {IDockedPanel} from '@/shared/types/side-panel';
 
-// Renders a field's editor where its slot puts it: in place as a popover, or portalled
-// into the sidebar, where it stays mounted while another field's editor is shown.
+// Children remount when the container changes, so keep drafts in the component that
+// renders this outlet.
 const FieldEditorOutlet = ({
   slot,
   children,
 }: {
-  slot: FieldEditorSlot;
-  children: (docked?: Pick<DockedPanel, 'hidden'>) => ReactNode;
+  slot: IFieldEditorSlot;
+  children: (docked?: Pick<IDockedPanel, 'hidden'>) => ReactNode;
 }) => {
   if (!slot.container) return slot.isActive && children();
-  return slot.isOpen && createPortal(children({hidden: !slot.isActive}), slot.container);
+  return createPortal(children({hidden: !slot.isActive}), slot.container);
 };
 
 export default FieldEditorOutlet;

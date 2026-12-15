@@ -1,5 +1,3 @@
-// Single-choice filter chips. No chip is pressed while value is undefined, such as
-// during a search across every category.
 const CategoryChips = <T extends string>({
   label,
   options,

@@ -1,36 +1,12 @@
 import {type Ref, useId} from 'react';
 
 import {
-  type HABIT_FREQUENCY,
-  HABIT_PERIOD,
-  type HabitSchedule,
-  MAX_DAYS_PER_MONTH,
-  weekdayOptions,
-} from '@/features/habits/schemas/habit-schedule.schema';
-
-const toggleDay = <T extends number>(selected: T[], day: T): T[] => {
-  return selected.includes(day)
-    ? selected.filter((value) => value !== day)
-    : [...selected, day].sort((left, right) => left - right);
-};
-
-type DayOption<T extends number> = {value: T; label: string; accessibleLabel: string};
-
-type SpecificSchedule = Extract<
-  HabitSchedule,
-  {frequencyType: typeof HABIT_FREQUENCY.SPECIFIC_DAYS}
->;
-
-const bindDays = <T extends number>(
-  options: readonly DayOption<T>[],
-  selected: T[],
-  onChange: (days: T[]) => void
-) =>
-  options.map((option) => ({
-    ...option,
-    pressed: selected.includes(option.value),
-    toggle: () => onChange(toggleDay(selected, option.value)),
-  }));
+  MONTH_DAY_PICKER_OPTIONS,
+  WEEKDAY_PICKER_OPTIONS,
+} from '@/features/habits/constants/habit-schedule.options';
+import {HABIT_PERIOD} from '@/features/habits/schemas/habit-schedule.schema';
+import type {SpecificSchedule} from '@/features/habits/types';
+import {bindDays} from '@/features/habits/utils/day-picker';
 
 const ScheduleDayPicker = ({
   schedule,
@@ -50,10 +26,10 @@ const ScheduleDayPicker = ({
   const unit = isWeekly ? 'week' : 'month';
   const selectedDays = isWeekly ? schedule.daysOfWeek.length : schedule.daysOfMonth.length;
   const days = isWeekly
-    ? bindDays(weekdayPickerOptions, schedule.daysOfWeek, (daysOfWeek) =>
+    ? bindDays(WEEKDAY_PICKER_OPTIONS, schedule.daysOfWeek, (daysOfWeek) =>
         onChange({...schedule, daysOfWeek})
       )
-    : bindDays(monthDayPickerOptions, schedule.daysOfMonth, (daysOfMonth) =>
+    : bindDays(MONTH_DAY_PICKER_OPTIONS, schedule.daysOfMonth, (daysOfMonth) =>
         onChange({...schedule, daysOfMonth})
       );
 
@@ -108,17 +84,5 @@ const ScheduleDayPicker = ({
     </fieldset>
   );
 };
-
-const weekdayPickerOptions = weekdayOptions.map(({value, short, name}) => ({
-  value,
-  label: short,
-  accessibleLabel: name,
-}));
-
-const monthDayPickerOptions = Array.from({length: MAX_DAYS_PER_MONTH}, (_, index) => ({
-  value: index + 1,
-  label: String(index + 1),
-  accessibleLabel: `Day ${index + 1}`,
-}));
 
 export default ScheduleDayPicker;

@@ -4,37 +4,18 @@ import {useId, useState} from 'react';
 
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useForm, useWatch} from 'react-hook-form';
-import {z} from 'zod';
 
 import Button from '@/components/atoms/Button';
 import Input from '@/components/atoms/Input';
 import Dialog from '@/components/molecules/Dialog';
+import {CATEGORY_ERROR_MESSAGE} from '@/features/habits/constants/category.errors';
+import {CATEGORY_FORM_COPY} from '@/features/habits/constants/category-form.copy';
 import {
-  type Category,
-  CATEGORY_ERROR,
-  CategoryError,
-  type CategoryErrorCode,
-} from '@/features/habits/utils/category';
-
-const categoryFormSchema = z.object({name: z.string().trim().min(1, 'Enter a category name.')});
-type CategoryFormValues = z.input<typeof categoryFormSchema>;
-
-const CATEGORY_ERROR_MESSAGE: Record<CategoryErrorCode, string> = {
-  [CATEGORY_ERROR.DUPLICATE_NAME]: 'A category with this name already exists.',
-};
-
-const CATEGORY_FORM_COPY = {
-  create: {
-    title: 'Create Category',
-    description: 'Create a category to organise your habits.',
-    action: 'Create Category',
-  },
-  edit: {
-    title: 'Edit Category',
-    description: 'Update the name of your category.',
-    action: 'Save Changes',
-  },
-} as const;
+  categoryFormSchema,
+  type CategoryFormValues,
+} from '@/features/habits/schemas/category-form.schema';
+import type {ICategory} from '@/features/habits/types';
+import {CategoryError} from '@/features/habits/utils/category';
 
 const CategoryForm = ({
   category,
@@ -42,7 +23,7 @@ const CategoryForm = ({
   onClose,
   onSave,
 }: {
-  category?: Category;
+  category?: ICategory;
   onBack: () => void;
   onClose: () => void;
   onSave: (name: string) => Promise<void>;

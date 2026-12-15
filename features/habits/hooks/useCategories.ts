@@ -1,17 +1,14 @@
 import {useState} from 'react';
 
 import {DEFAULT_CATEGORIES} from '@/features/habits/constants/category.defaults';
-import {
-  type Category,
-  CATEGORY_ERROR,
-  CategoryError,
-  isDuplicateCategoryName,
-} from '@/features/habits/utils/category';
+import {CATEGORY_ERROR} from '@/features/habits/constants/category.errors';
+import type {ICategory} from '@/features/habits/types';
+import {CategoryError, isDuplicateCategoryName} from '@/features/habits/utils/category';
 
 export const useCategories = () => {
-  const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
+  const [categories, setCategories] = useState<ICategory[]>(DEFAULT_CATEGORIES);
 
-  const save = (name: string, id?: string): Category => {
+  const save = (name: string, id?: string): ICategory => {
     if (isDuplicateCategoryName(categories, name, id)) {
       throw new CategoryError(CATEGORY_ERROR.DUPLICATE_NAME);
     }
@@ -31,5 +28,3 @@ export const useCategories = () => {
 
   return {categories, save, remove};
 };
-
-export type CategoryStore = ReturnType<typeof useCategories>;

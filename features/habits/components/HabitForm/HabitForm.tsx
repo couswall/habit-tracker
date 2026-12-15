@@ -9,22 +9,21 @@ import Button from '@/components/atoms/Button';
 import Input from '@/components/atoms/Input';
 import Textarea from '@/components/atoms/Textarea';
 import Dialog from '@/components/molecules/Dialog';
-import CategoryFlowDialogs from '@/features/habits/components/HabitForm/CategoryFlowDialogs';
+import CategoryFlowDialogs from '@/features/habits/components/HabitForm/CategoryFlowDialogs/CategoryFlowDialogs';
 import HabitActiveField from '@/features/habits/components/HabitForm/HabitActiveField';
-import HabitCategoryField from '@/features/habits/components/HabitForm/HabitCategoryField';
+import HabitCategoryField from '@/features/habits/components/HabitForm/HabitCategoryField/HabitCategoryField';
 import HabitColorField from '@/features/habits/components/HabitForm/HabitColorField/HabitColorField';
 import HabitIconField from '@/features/habits/components/HabitForm/HabitIconField/HabitIconField';
 import HabitScheduleField from '@/features/habits/components/HabitForm/HabitScheduleField';
 import HabitScheduleSummary from '@/features/habits/components/HabitForm/HabitScheduleSummary';
 import SectionTitle from '@/features/habits/components/HabitForm/SectionTitle';
-import {DEFAULT_HABIT_COLOR} from '@/features/habits/constants/habit-color.catalogue';
-import {DEFAULT_HABIT_ICON} from '@/features/habits/constants/habit-icon.catalogue';
-import type {CategoryStore} from '@/features/habits/hooks/useCategories';
+import {HABIT_FORM_EDITOR} from '@/features/habits/constants/habit-form.editors';
 import {useCategoryEditor} from '@/features/habits/hooks/useCategoryEditor';
-import {HABIT_FORM_EDITOR, useHabitFormEditors} from '@/features/habits/hooks/useHabitFormEditors';
+import {useHabitFormEditors} from '@/features/habits/hooks/useHabitFormEditors';
 import type {Habit, HabitWrite} from '@/features/habits/schemas/habit.schema';
 import {type HabitFormInput, habitFormSchema} from '@/features/habits/schemas/habit-form.schema';
-import {dailySchedule} from '@/features/habits/schemas/habit-schedule.schema';
+import type {CategoryStore} from '@/features/habits/types';
+import {habitFormDefaults} from '@/features/habits/utils/habit-form';
 
 const HabitForm = ({
   habit,
@@ -57,8 +56,8 @@ const HabitForm = ({
     setSaveError(undefined);
     try {
       await onSave(draft);
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'The habit could not be saved.');
+    } catch {
+      setSaveError('The habit could not be saved. Please try again.');
     }
   };
 
@@ -140,9 +139,6 @@ const HabitForm = ({
             {isSidebarShown && <HabitScheduleSummary control={control} />}
           </div>
 
-          {/* Field editors portal into this desktop sidebar, which covers the schedule
-              column's grid cell. Its panels are absolutely positioned, so they never
-              change the column's size. */}
           <div
             ref={setSidebar}
             hidden={!isSidebarShown}
@@ -172,28 +168,5 @@ const HabitForm = ({
     </>
   );
 };
-
-const newHabitDefaults: HabitFormInput = {
-  name: '',
-  description: '',
-  color: DEFAULT_HABIT_COLOR,
-  icon: DEFAULT_HABIT_ICON,
-  schedule: dailySchedule,
-  isActive: true,
-};
-
-// The saved habit when editing, or the defaults for a new one. The id stays out because
-// the form schema is strict.
-const habitFormDefaults = (habit: Habit | undefined): HabitFormInput =>
-  habit
-    ? {
-        name: habit.name,
-        description: habit.description ?? '',
-        color: habit.color,
-        icon: habit.icon,
-        schedule: habit.schedule,
-        isActive: habit.isActive,
-      }
-    : newHabitDefaults;
 
 export default HabitForm;

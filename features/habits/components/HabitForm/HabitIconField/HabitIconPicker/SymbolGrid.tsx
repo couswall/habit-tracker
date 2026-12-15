@@ -3,10 +3,9 @@ import {type Ref, useId} from 'react';
 import CheckIcon from '@/components/atoms/icons/CheckIcon';
 import HabitIconGlyph from '@/features/habits/components/HabitIconGlyph';
 import type {HabitIcon} from '@/features/habits/schemas/habit-icon.schema';
-import {type HabitIconGroup, habitIconKey} from '@/features/habits/utils/habit-icon';
+import type {IHabitIconGroup} from '@/features/habits/types';
+import {habitIconKey} from '@/features/habits/utils/habit-icon';
 
-// Radios sharing one name across every group, so the arrow keys move through the whole
-// grid. inputRef goes to the radio that takes focus: the checked one, or the first.
 const SymbolGrid = ({
   groups,
   value,
@@ -14,7 +13,7 @@ const SymbolGrid = ({
   inputRef,
   emptyMessage,
 }: {
-  groups: HabitIconGroup[];
+  groups: IHabitIconGroup[];
   value: HabitIcon;
   onChange: (icon: HabitIcon) => void;
   inputRef: Ref<HTMLInputElement>;
@@ -43,7 +42,6 @@ const SymbolGrid = ({
             >
               {group.label}
             </p>
-            {/* Six columns in the popover, more in the wider desktop sidebar. */}
             <div className="grid grid-cols-5 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]">
               {group.options.map((option) => (
                 <label

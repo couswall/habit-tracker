@@ -4,13 +4,11 @@ import {type ReactNode, type RefObject, useEffect} from 'react';
 
 import Dialog from '@/components/molecules/Dialog';
 import Popover from '@/components/molecules/Popover';
-import SidePanel, {type DockedPanel} from '@/components/molecules/SidePanel';
+import SidePanel from '@/components/molecules/SidePanel';
+import {POPOVER_QUERY} from '@/shared/constants/media-queries';
 import {useMediaQuery} from '@/shared/hooks/useMediaQuery';
+import type {IDockedPanel} from '@/shared/types/side-panel';
 
-const DESKTOP_QUERY = '(min-width: 640px)';
-
-// An anchored Popover on wider screens and a bottom-sheet Dialog on narrow ones, or a
-// SidePanel when docked into a container the caller provides.
 const ResponsivePopover = ({
   title,
   closeLabel,
@@ -36,15 +34,12 @@ const ResponsivePopover = ({
   onClose: () => void;
   onBack?: () => void;
   backLabel?: string;
-  docked?: DockedPanel;
+  docked?: IDockedPanel;
 }) => {
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const isDesktop = useMediaQuery(POPOVER_QUERY);
   const isDocked = docked !== undefined;
 
-  // Switching variants remounts the children, so focus is restored on every switch.
-  // Child components that focus themselves when they mount, such as the steps of a flow,
-  // can leave initialFocusRef out.
-  // A SidePanel manages its own focus.
+  // Switching variants remounts the children, so isDesktop must re-run this to restore focus.
   useEffect(() => {
     if (!isDocked) initialFocusRef?.current?.focus();
   }, [isDesktop, initialFocusRef, isDocked]);

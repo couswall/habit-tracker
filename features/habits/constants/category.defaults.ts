@@ -1,6 +1,6 @@
-import type {Category} from '@/features/habits/utils/category';
+import type {ICategory} from '@/features/habits/types';
 
-export const DEFAULT_CATEGORIES: Category[] = [
+export const DEFAULT_CATEGORIES: ICategory[] = [
   {id: 'health', name: 'Health'},
   {id: 'fitness', name: 'Fitness'},
   {id: 'learning', name: 'Learning'},

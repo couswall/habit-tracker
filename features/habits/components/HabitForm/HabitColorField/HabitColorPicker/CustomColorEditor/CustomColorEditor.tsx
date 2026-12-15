@@ -1,61 +1,59 @@
 'use client';
 
-import {useEffect, useId, useRef, useState} from 'react';
+import {useEffect, useId, useRef} from 'react';
 
 import {HexColorPicker} from 'react-colorful';
 
 import Button from '@/components/atoms/Button';
 import ColorPreview from '@/features/habits/components/HabitForm/HabitColorField/HabitColorPicker/CustomColorEditor/ColorPreview';
-import {HABIT_COLOR_LENGTH, habitColorSchema} from '@/features/habits/schemas/habit.schema';
+import {HABIT_COLOR_LENGTH} from '@/features/habits/schemas/habit.schema';
+import type {ICustomColorDraft} from '@/features/habits/types';
+import {parseHexColor} from '@/features/habits/utils/habit-color';
 
 import styles from './CustomColorEditor.module.css';
 
-// Accepts hex typed or pasted with or without the leading #.
-const parseHex = (text: string) => {
-  const trimmed = text.trim();
-  const result = habitColorSchema.safeParse(trimmed.startsWith('#') ? trimmed : `#${trimmed}`);
-  return result.success ? result.data : undefined;
-};
-
-// Edits a draft colour that reaches the form only through onApply.
 const CustomColorEditor = ({
   value,
+  draft,
+  onDraftChange,
   onApply,
   onCancel,
 }: {
   value: string;
-  onApply: (value: string) => void;
+  draft: ICustomColorDraft;
+  onDraftChange: (draft: ICustomColorDraft) => void;
+  onApply: () => void;
   onCancel: () => void;
 }) => {
   const hexId = useId();
   const hexErrorId = `${hexId}-error`;
-  const [draft, setDraft] = useState(value);
-  const [hexText, setHexText] = useState(value);
+  const {color: draftColor, hexText} = draft;
   const pickerRef = useRef<HTMLDivElement>(null);
-  const isHexValid = parseHex(hexText) !== undefined;
+  const isHexValid = parseHexColor(hexText) !== undefined;
 
-  // Focus the colour area rather than the HEX field, so the phone keyboard stays closed.
-  // react-colorful does not forward a ref to its sliders; the colour area is the first.
+  // Focusing the HEX field would open the phone keyboard, and react-colorful forwards no
+  // ref to its sliders; the colour area is the first.
   useEffect(() => {
     pickerRef.current?.querySelector<HTMLElement>('[role="slider"]')?.focus();
   }, []);
 
   const handlePickerChange = (color: string) => {
     const next = color.toUpperCase();
-    setDraft(next);
-    setHexText(next);
+    onDraftChange({color: next, hexText: next});
   };
 
   const handleHexChange = (text: string) => {
-    setHexText(text);
-    const parsed = parseHex(text);
-    if (parsed !== undefined) setDraft(parsed);
+    onDraftChange({color: parseHexColor(text) ?? draftColor, hexText: text});
   };
 
   return (
     <div className="space-y-3">
       <div ref={pickerRef}>
-        <HexColorPicker color={draft} onChange={handlePickerChange} className={styles['picker']} />
+        <HexColorPicker
+          color={draftColor}
+          onChange={handlePickerChange}
+          className={styles['picker']}
+        />
       </div>
       <div>
         <div className="flex items-center gap-2">
@@ -84,19 +82,13 @@ const CustomColorEditor = ({
       </div>
       <div className="grid grid-cols-2 gap-2">
         <ColorPreview label="Current" value={value} />
-        <ColorPreview label="New" value={draft} />
+        <ColorPreview label="New" value={draftColor} />
       </div>
       <div className="flex items-center justify-end gap-2 border-t border-border-light pt-3 sm:pt-2.5">
         <Button type="button" variant="ghost" size="small" shape="round" onClick={onCancel}>
           Cancel
         </Button>
-        <Button
-          type="button"
-          size="small"
-          shape="round"
-          disabled={!isHexValid}
-          onClick={() => onApply(draft)}
-        >
+        <Button type="button" size="small" shape="round" disabled={!isHexValid} onClick={onApply}>
           Apply colour
         </Button>
       </div>

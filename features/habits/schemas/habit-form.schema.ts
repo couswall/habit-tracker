@@ -2,16 +2,10 @@ import {z} from 'zod';
 
 import {habitWriteSchema} from '@/features/habits/schemas/habit.schema';
 import {
-  type HABIT_FREQUENCY,
   type HabitSchedule,
   habitScheduleSchema,
 } from '@/features/habits/schemas/habit-schedule.schema';
-
-type FlexibleSchedule = Extract<HabitSchedule, {frequencyType: typeof HABIT_FREQUENCY.FLEXIBLE}>;
-
-export type ScheduleInput =
-  | Exclude<HabitSchedule, FlexibleSchedule>
-  | (Omit<FlexibleSchedule, 'targetDays'> & {targetDays: number | null});
+import type {ScheduleInput} from '@/features/habits/types';
 
 export const habitFormSchema = habitWriteSchema.extend({
   description: z
